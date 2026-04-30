@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>損益ダッシュボード</title>
+  <style>
+    :root {
+        --primary: #1a73e8;
+        --success: #34a853;
+        --danger: #ea4335;
+        --warning: #fbbc04;
+        --bg: #f1f3f4;
+        --card-bg: #ffffff;
+        --text-main: #202124;
+        --text-sub: #5f6368;
+        --border: #dadce0;
+    }
+    html {
+        box-sizing: border-box;
+        -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after {
+        box-sizing: inherit;
+    }
+    body {
+        font-family: 'Segoe UI', Meiryo, system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--text-main);
+        margin: 0;
+        padding: 24px;
+        padding-left: max(24px, env(safe-area-inset-left));
+        padding-right: max(24px, env(safe-area-inset-right));
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        overflow-x: hidden;
+    }
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        min-width: 0;
+    }
+    .header {
+      display: flex;
+        justify-content: space-between;
+      align-items: center;
+        margin-bottom: 32px;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 16px;
+    }
+    .header h1 {
+        margin: 0;
+        font-size: 26px;
+        color: var(--text-main);
+    }
+    .controls {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+    .period-selector {
+        padding: 8px 12px;
+        font-size: 15px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--card-bg);
+        min-width: 110px;
+        max-width: 100%;
+    }
+    .period-selector--month {
+        min-width: 80px;
+    }
+
+    /* Toggle Buttons */
+    .toggle-group {
+        display: flex;
+        background: #e8eaed;
+        border-radius: 8px;
+        padding: 4px;
+    }
+    .toggle-btn {
+        padding: 8px 24px;
+      border: none;
+        background: transparent;
+      border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        color: var(--text-sub);
+      cursor: pointer;
+        transition: all 0.2s;
+    }
+    .toggle-btn.active {
+        background: var(--card-bg);
+        color: var(--primary);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Upload Button */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card-bg);
+        color: var(--text-main);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        user-select: none;
+        transition: transform .04s ease, box-shadow .15s ease, border-color .15s ease;
+        min-height: 38px;
+    }
+    .btn:hover {
+        border-color: #c6c9cc;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+        border-color: rgba(26, 115, 232, 0.35);
+        color: var(--primary);
+    }
+    .btn-primary:hover { border-color: rgba(26, 115, 232, 0.55); }
+    .btn-ghost {
+        border-style: dashed;
+        color: var(--text-sub);
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+    .file-label {
+        cursor: pointer;
+        user-select: none;
+    }
+    .upload-note {
+        font-size: 11px;
+        color: var(--text-sub);
+        margin-left: 8px;
+        white-space: nowrap;
+    }
+
+    /* KPI Cards (月次ビュー用) */
+    .kpi-grid {
+      display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-grid > *,
+    .chart-grid > * {
+        min-width: 0;
+    }
+
+    .kpi-card {
+        background: var(--card-bg);
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-top: 4px solid var(--primary);
+        min-height: 170px;
+    }
+    .kpi-card.profit { border-top-color: var(--success); }
+    .kpi-card.warning { border-top-color: var(--warning); }
+    .kpi-card.cost { border-top-color: var(--danger); }
+
+    .kpi-title {
+        font-size: 14px;
+        color: var(--text-sub);
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+    .kpi-value {
+        font-size: 28px;
+        font-weight: bold;
+      margin-bottom: 12px;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    #view-yearly .yr-val-note {
+        font-size: 12px;
+        color: var(--text-sub);
+        font-weight: normal;
+        line-height: 1.35;
+        margin-bottom: 10px;
+    }
+    .kpi-comparison {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 13px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f3f4;
+    }
+    .up { color: var(--success); font-weight: bold; }
+    .down { color: var(--danger); font-weight: bold; }
+
+    /* Summary Section (月次ビュー 総括用) */
+    .summary-container {
+        background: var(--card-bg);
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+        border-top: 4px solid var(--text-sub);
+    }
+    .summary-header {
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--text-main);
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .summary-content {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-main);
+    }
+    .summary-section {
+        margin-bottom: 20px;
+    }
+    .summary-section:last-child {
+        margin-bottom: 0;
+    }
+    .summary-content p {
+        margin: 0 0 8px 0;
+        color: var(--primary);
+        font-weight: bold;
+        background-color: #f8f9fa;
+        padding: 6px 12px;
+        border-radius: 4px;
+        border-left: 3px solid var(--primary);
+    }
+    .summary-content ul {
+        margin: 0;
+        padding-left: 24px;
+    }
+    .summary-content li {
+        margin-bottom: 8px;
+    }
+    .note {
+        color: var(--text-sub);
+        font-size: 12.5px;
+        margin-top: 4px;
+    }
+    /* Chart Grid (年次ビュー用) */
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 700px) {
+        .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+        background: var(--card-bg);
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+    }
+    .chart-card > .kpi-title {
+        line-height: 1.35;
+    }
+
+    /* PL Statement (月次ビュー用) */
+    .pl-card {
+        background: var(--card-bg);
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+        border-top: 4px solid var(--primary);
+        min-width: 0;
+        overflow: hidden;
+    }
+    .pl-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .pl-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--text-main);
+        margin: 0;
+    }
+    .pl-subtitle {
+        font-size: 12.5px;
+        color: var(--text-sub);
+        white-space: nowrap;
+    }
+    .pl-grid {
+        display: grid;
+        grid-template-columns: 220px 1fr 1fr 1fr;
+        gap: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    @media (max-width: 900px) {
+        .pl-grid { grid-template-columns: 160px 1fr 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+        .pl-grid { grid-template-columns: 1.2fr 1fr 1fr; }
+        .pl-hide-sm { display: none; }
+    }
+    .pl-cell {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        font-size: 13px;
+        line-height: 1.35;
+        min-width: 0;
+    }
+    .pl-cell:last-child { border-right: none; }
+    .pl-head {
+        background: #f8f9fa;
+        font-weight: 700;
+        color: var(--text-sub);
+        font-size: 12px;
+        letter-spacing: .02em;
+    }
+    .pl-label {
+        font-weight: 700;
+        color: var(--text-main);
+        background: #fff;
+    }
+    .pl-label.sub { font-weight: 600; color: var(--text-sub); }
+    .pl-label.total {
+        background: #f1f3f4;
+        color: var(--text-main);
+    }
+    .pl-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pl-muted { color: var(--text-sub); }
+
+    /* Bar Charts with Labels */
+    .bar-chart-container {
+        width: 100%;
+        height: 220px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        padding-top: 28px;
+        border-bottom: 2px solid var(--border);
+        margin-top: 12px;
+    }
+    .bar-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        flex: 1;
+        min-width: 0;
+        padding: 0 2px;
+    }
+    .bar-label {
+        font-size: 10px;
+        font-weight: bold;
+        color: var(--text-main);
+        margin-bottom: 2px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: visible;
+        line-height: 1.3;
+    }
+    .bar-fill {
+        width: 80%;
+        border-radius: 3px 3px 0 0;
+        transition: height 0.5s ease;
+    }
+    .profit-bar .bar-fill { background-color: var(--success); }
+    .cost-bar .bar-fill { background-color: var(--danger); }
+    .normal-bar .bar-fill { background-color: var(--primary); }
+    .warning-bar .bar-fill { background-color: var(--warning); }
+    /* 年次グラフ：基準日より前の月はバーをグレー（各種 bar の色を上書き） */
+    .bar-fill.bar-fill-muted {
+        background-color: #9aa0a6 !important;
+    }
+    .bar-month {
+        font-size: 11px;
+        color: var(--text-sub);
+        margin-top: 6px;
+      text-align: center;
+    }
+
+    /* 年次：棒＝当年実績 / 折れ線＝前年度の同期月実績（例: 2025年度(2025/4-2026/3) vs 2024年度(2024/4-2025/3)） */
+    .trend-line-chart-wrap {
+        width: 100%;
+        min-width: 0;
+        min-height: 268px;
+        display: flex;
+        flex-direction: column;
+        margin-top: 8px;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 4px;
+    }
+    .trend-line-legend {
+        font-size: 11px;
+        color: var(--text-sub);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        margin-bottom: 6px;
+        line-height: 1.35;
+    }
+    .trend-line-legend .tlg-act { color: var(--primary); font-weight: 600; }
+    .trend-line-legend .tlg-prev { color: #80868b; font-weight: 600; }
+    .trend-line-svg {
+        width: 100%;
+        height: 220px;
+        display: block;
+        overflow: visible;
+    }
+    .combo-bar-fill {
+        stroke: none;
+    }
+    .normal-bar .combo-bar-fill:not(.combo-bar-muted) { fill: var(--primary); }
+    .warning-bar .combo-bar-fill:not(.combo-bar-muted) { fill: var(--warning); }
+    .profit-bar .combo-bar-fill:not(.combo-bar-muted) { fill: var(--success); }
+    .cost-bar .combo-bar-fill:not(.combo-bar-muted) { fill: var(--danger); }
+    .combo-bar-fill.combo-bar-muted {
+        /* 加瀬取得前の棒：現行バー色と被らない薄いスレート */
+        fill: #c3c7cf !important;
+    }
+    .trend-line-prev {
+        fill: none;
+        /* 前年比（折れ線）は目立たせない */
+        stroke: #9aa0a6;
+        stroke-width: 2.0;
+        stroke-dasharray: 6 5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+    .trend-dot-prev {
+        fill: #9aa0a6;
+    }
+    .combo-bar-value {
+        fill: var(--text-main);
+        font-size: 9px;
+        font-weight: 700;
+        font-family: 'Segoe UI', Meiryo, system-ui, sans-serif;
+        pointer-events: none;
+        /* どの色の棒/線と重なっても読めるよう白縁を付ける */
+        stroke: #ffffff;
+        stroke-width: 3.5;
+        paint-order: stroke fill;
+    }
+    .combo-xlabel-month {
+        fill: var(--text-sub);
+        font-size: 10px;
+        font-family: 'Segoe UI', Meiryo, system-ui, sans-serif;
+        pointer-events: none;
+    }
+    #view-yearly .yr-month-avg {
+        font-size: 14px;
+        color: var(--text-main);
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    /* スマホ・狭い画面 */
+    @media (max-width: 640px) {
+        body {
+            padding: 12px;
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+        .header {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+        }
+        .header h1 {
+            font-size: clamp(17px, 4.8vw, 22px);
+            line-height: 1.35;
+            word-break: keep-all;
+        }
+        .controls {
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            gap: 10px;
+        }
+        .toggle-group {
+            width: 100%;
+            justify-content: stretch;
+        }
+        .toggle-btn {
+            flex: 1;
+            padding: 12px 10px;
+            min-height: 44px;
+            font-size: 13px;
+        }
+        .period-selector {
+            width: 100%;
+            min-width: 0;
+            font-size: 16px;
+        }
+        .period-selector--month {
+            min-width: 0;
+        }
+        .kpi-grid,
+        .chart-grid {
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .kpi-card {
+            padding: 16px;
+            min-height: 0;
+        }
+        .kpi-title {
+            font-size: 13px;
+        }
+        .kpi-value {
+            font-size: clamp(19px, 5.5vw, 24px);
+        }
+        .chart-card {
+            padding: 12px;
+        }
+        .chart-card > .kpi-title {
+            font-size: 12px;
+        }
+        .trend-line-chart-wrap {
+            min-height: 240px;
+        }
+        .trend-line-svg {
+            height: 200px;
+        }
+        .trend-line-legend {
+            font-size: 10px;
+            gap: 8px 12px;
+        }
+        .summary-container {
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .summary-header {
+            font-size: 14px;
+        }
+        .summary-content {
+            font-size: 13px;
+        }
+        #view-yearly .yr-val-note {
+            font-size: 11px;
+        }
+        #view-yearly .yr-month-avg {
+            font-size: 13px;
+        }
+        .note {
+            font-size: 11px;
+            line-height: 1.45;
+        }
+        .kpi-comparison {
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .toggle-btn {
+            padding: 10px 6px;
+            font-size: 12px;
+        }
+        .chart-card > .kpi-title {
+            font-size: 11px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="header">
+        <h1 id="dash-title">月次損益ダッシュボード</h1>
+        <div class="controls">
+            <input id="excel-input" type="file" accept=".xlsx,.xls,.xlsm" style="display:none" />
+            <div class="toggle-group">
+                <button class="toggle-btn active" onclick="switchData('monthly')" id="btn-monthly">月次損益</button>
+                <button class="toggle-btn" onclick="switchData('yearly')" id="btn-yearly">年次推移</button>
+            </div>
+            <select class="period-selector" id="year-selector" onchange="onYearChange()">
+                <option>読み込み中...</option>
+            </select>
+            <select class="period-selector period-selector--month" id="month-selector" onchange="onMonthChange()">
+                <option>-</option>
+            </select>
+            <label for="excel-input" class="btn btn-primary file-label" id="btn-upload">Excelを選択</label>
+  </div>
+  </div>
+
+    <!-- アップロード前の案内（アップロード後に非表示） -->
+    <div id="upload-gate" class="pl-card" style="border-top-color: var(--warning);">
+        <div class="pl-header">
+            <h2 class="pl-title">Excelをアップロードしてください</h2>
+        </div>
+        <div class="summary-content">
+            <p style="color: var(--text-main); font-weight: 700; background: transparent; padding: 0; border: none; margin: 0 0 8px 0;">
+                右上の「Excelを選択」から損益表ファイルを選ぶと、月次/年次が表示されます（1クリックでファイル選択が開きます）。
+            </p>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li>対応形式：サンプル損益表（Sheet1）の月次表（4月→3月、単位：千円）</li>
+                <li class="note">※ 直近のデータはブラウザ内に保存され、次回訪問時も復元します</li>
+                <li class="note">※ 再アップロードは「上書き」ではなく、月データは追加/マージされます</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 月次ビュー：KPI定点観測 ＋ 総括情報 -->
+    <!-- ========================================== -->
+    <div id="view-monthly">
+        <div class="kpi-grid">
+            <!-- 上段：損益の要点（Excel損益表ベース） -->
+            <div class="kpi-card">
+                <div class="kpi-title" id="title-sales">売上</div>
+                <div class="kpi-value" id="val-sales">¥63,447,889</div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yosan-sales">206.9%</span></span>
+                    <span>昨対比: <span class="up" id="sakutai-sales">110.8%</span></span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title" id="title-gop">粗利</div>
+                <div class="kpi-value" id="val-gop">¥35,256,380</div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yosan-gop">121.0%</span></span>
+                    <span>昨対比: <span class="up" id="sakutai-gop">116.3%</span></span>
+                </div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-title" id="title-opfee">販管費</div>
+                <div class="kpi-value" id="val-opfee">¥4,794,595</div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="down" id="yosan-opfee">356.3%</span></span>
+                    <span>昨対比: <span class="down" id="sakutai-opfee">114.5%</span></span>
+                </div>
+            </div>
+            <div class="kpi-card profit">
+                <div class="kpi-title" id="title-owner">営業利益</div>
+                <div class="kpi-value" id="val-owner">¥33,239,297</div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yosan-owner">115.4%</span></span>
+                    <span>昨対比: <span class="up" id="sakutai-owner">112.1%</span></span>
+                </div>
+            </div>
+
+            <!-- 下段：ホテル専用KPIは非表示（必要なら業種KPIに差し替え） -->
+        </div>
+
+        <!-- 追加：損益表（当月） -->
+        <div class="pl-card">
+            <div class="pl-header">
+                <h2 class="pl-title">損益表（当月）</h2>
+                <div class="pl-subtitle" id="pl-month-label">—</div>
+            </div>
+            <div class="note" style="margin: 0 0 10px 0;">
+                実績・目標・前年差（前年同月）を同じ並びで確認できます。金額は円表示、主要科目のみの簡易版です。
+            </div>
+            <div id="pl-statement"></div>
+        </div>
+
+        <!-- 追加：当月総括・イベント情報 -->
+        <div class="summary-container">
+            <div class="summary-header">📋 当月総括</div>
+            <div class="summary-content" id="summary-content">
+                <!-- JSからデータが流し込まれます -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 年次ビュー：各項目の年間推移グラフ一覧 -->
+    <!-- ========================================== -->
+    <div id="view-yearly" style="display: none;">
+        <p id="yr-fy-note" class="note" style="margin-bottom:16px;"></p>
+        <div class="kpi-grid" id="yr-kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">売上</div>
+                <div class="kpi-value" id="yr-val-sales">—</div>
+                <div class="yr-month-avg" id="yr-avg-sales">月平均: —</div>
+                <div class="yr-val-note" id="yr-note-sales"></div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yr-yosan-sales">—</span></span>
+                    <span>昨対比: <span class="up" id="yr-sakutai-sales">—</span></span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">粗利</div>
+                <div class="kpi-value" id="yr-val-gop">—</div>
+                <div class="yr-month-avg" id="yr-avg-gop">月平均: —</div>
+                <div class="yr-val-note" id="yr-note-gop"></div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yr-yosan-gop">—</span></span>
+                    <span>昨対比: <span class="up" id="yr-sakutai-gop">—</span></span>
+                </div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-title">販管費</div>
+                <div class="kpi-value" id="yr-val-opfee">—</div>
+                <div class="yr-month-avg" id="yr-avg-opfee">月平均: —</div>
+                <div class="yr-val-note" id="yr-note-opfee"></div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="down" id="yr-yosan-opfee">—</span></span>
+                    <span>昨対比: <span class="down" id="yr-sakutai-opfee">—</span></span>
+                </div>
+            </div>
+            <div class="kpi-card profit">
+                <div class="kpi-title">営業利益</div>
+                <div class="kpi-value" id="yr-val-owner">—</div>
+                <div class="yr-month-avg" id="yr-avg-owner">月平均: —</div>
+                <div class="yr-val-note" id="yr-note-owner"></div>
+                <div class="kpi-comparison">
+                    <span>目標比: <span class="up" id="yr-yosan-owner">—</span></span>
+                    <span>昨対比: <span class="up" id="yr-sakutai-owner">—</span></span>
+                </div>
+            </div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <div class="kpi-title">売上 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-sales"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">粗利 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-gop"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">販管費 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap warning-bar" id="chart-trend-opfee"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">営業利益 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap profit-bar" id="chart-trend-owner"></div>
+            </div>
+        </div>
+  </div>
+
+  </div>
+
+<!-- Excel読込ライブラリ（オフライン/社内ネットワーク対策で同梱版を優先） -->
+<script src="./vendor/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+    // グラフ x 軸ラベル（renderYearlyCharts で年度ごとに上書き）
+    // 年次グラフのX軸（会計年度は 4月→3月）
+    let months = ['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
+
+    // GAS から受け取った全月データを保持するグローバル変数
+    let allMonthsData = {};
+    let monthList     = [];
+    // { '2025年度(2025/4-2026/3)': ['2026年3月','2026年2月',... 新しい順], ... }
+    let fiscalYearMap = {};
+
+    const kpiData = {
+        monthly: {
+            titleSales: "売上", valSales: "¥63,447,889", yosanSales: "206.9%", sakutaiSales: "110.8%",
+            titleGop: "粗利", valGop: "¥35,256,380", yosanGop: "121.0%", sakutaiGop: "116.3%",
+            titleOpFee: "販管費", valOpFee: "¥4,794,595", yosanOpFee: "356.3%", sakutaiOpFee: "114.5%",
+            titleOwner: "営業利益", valOwner: "¥33,239,297", yosanOwner: "115.4%", sakutaiOwner: "112.1%",
+
+            valOcc: "95.2%", yosanOcc: "100.5%", sakutaiOcc: "103.9%",
+            valAdr: "¥8,200", yosanAdr: "96.5%", sakutaiAdr: "102.1%",
+            titleLabor: "人件費", valLabor: "¥10,956,798", yosanLabor: "110.9%", sakutaiLabor: "105.2%",
+
+            // エグゼクティブサマリー＆イベント情報
+            summaryHtml: `
+                <div class="summary-section">
+                    <p>■ 宿泊部門 概況</p>
+                    <ul>
+                        <li>週末は横浜アリーナ・スタジアム利用のレジャー、平日はビジネス利用。インバウンドは5.2％（人数） ※前年7.6％</li>
+                        <li>会議室関連売上 → 2F貸し会議室関連売上 190,000円（昨年155,000円）</li>
+                        <li>ドトール朝食利用 → OTAで朝食付プランを販売 ドトールのカフェ朝食販売数 1,336食、喫食率 19.1％ （昨年1,937食、28.7％）</li>
+                    </ul>
+                </div>
+                <div class="summary-section">
+                    <p>■ 2月 横浜アリーナ 主なイベント</p>
+                    <ul>
+                        <li>2/1 ジュニア</li>
+                        <li>2/3・2/4 超英雄祭</li>
+                        <li>2/7・2/8 ラブライブ</li>
+                        <li>2/14・2/15 ももいろクローバーＺ</li>
+                        <li>2/21～2/23 EVANGELION</li>
+                        <li>2/28 ワンワンワンダフル</li>
+                        <li class="note">※横浜アリーナイベント11日間 ※公演中止2日間あり左記に含まず（前年13日間）</li>
+                    </ul>
+                </div>
+                <div class="summary-section">
+                    <p>■ 2月 日産スタジアム 主なイベント</p>
+                    <ul>
+                        <li>2/6 Jリーグ</li>
+                        <li>2/21 Jリーグ</li>
+                        <li>2/28 Jリーグ</li>
+                    </ul>
+                </div>
+            `
+        }
+    };
+
+    // ============================================================
+    // 年度マップ
+    // ============================================================
+    function buildFiscalYearMap() {
+        const map = {};
+        monthList.forEach(m => {
+            const match = m.match(/(\d+)年(\d+)月/);
+            if (!match) return;
+            const year = parseInt(match[1]);
+            const mon  = parseInt(match[2]);
+            // 4月〜翌3月を1期（例: 2025/4〜2026/3 → 2025年度(2025/4-2026/3)）
+            const startYear = (mon >= 4 ? year : year - 1);
+            const fy   = startYear + '年度(' + startYear + '/4-' + (startYear + 1) + '/3)';
+            map[fy] = map[fy] || [];
+            map[fy].unshift(m); // monthList は古い順なので unshift で新しい順に積む
+        });
+        return map;
+    }
+
+    function monthToFY(m) {
+        const match = m.match(/(\d+)年(\d+)月/);
+        if (!match) return '';
+        const year = parseInt(match[1]);
+        const mon  = parseInt(match[2]);
+        const startYear = (mon >= 4 ? year : year - 1);
+        return startYear + '年度(' + startYear + '/4-' + (startYear + 1) + '/3)';
+    }
+
+    /**
+     * セレクタ等の「YYYY年度(YYYY/4-YYYY+1/3)」から開始年（4月の年）を取り出す。
+     * parseInt だけだと先頭以外の数字列で誤るため、パターンで固定する。
+     */
+    function parseFiscalStartYear_(fy) {
+        const s = String(fy || '').trim().replace(/[\u00a0\u3000]/g, '');
+        const r = s.match(/(\d{1,4})\s*年度\s*\(\s*\d{1,4}\s*\/\s*4\s*-\s*\d{1,4}\s*\/\s*3\s*\)/);
+        if (r) return parseInt(r[1], 10);
+        const n = parseInt(s, 10);
+        return isNaN(n) ? NaN : n;
+    }
+
+    // 指定した期の 12ヶ月（4月〜翌3月）を順番に返す
+    // データがない月も含めて必ず12個生成する
+    function getFYMonths(fy) {
+        const y0 = parseFiscalStartYear_(fy);
+        if (isNaN(y0)) return [];
+        const y1 = y0 + 1;
+        return [
+            y0   + '年4月',  y0   + '年5月',  y0   + '年6月',
+            y0   + '年7月',  y0   + '年8月',  y0   + '年9月',
+            y0   + '年10月', y0   + '年11月', y0   + '年12月',
+            y1   + '年1月',  y1   + '年2月',  y1   + '年3月',
+        ];
+    }
+
+    /** 1つ前の会計年度ラベル。折れ線はこちらの期の同月 actual のみ */
+    function getPreviousFiscalYearLabel_(fy) {
+        const y0 = parseFiscalStartYear_(fy);
+        if (isNaN(y0)) return '';
+        const py = y0 - 1;
+        return py + '年度(' + py + '/4-' + (py + 1) + '/3)';
+    }
+
+    /**
+     * GOR / GOP は報告書（kpis）と PL（pl）のどちらかに入る。報告書を優先。
+     * 年次グラフで kpis のみ参照していたため PL 側だけの月は 0 になっていた。
+     */
+    function gorOf_(md) {
+        if (!md) return {};
+        const k = md.kpis || {};
+        const pl = md.pl || {};
+        return k.gor || pl.gor || {};
+    }
+    function gopOf_(md) {
+        if (!md) return {};
+        const k = md.kpis || {};
+        const pl = md.pl || {};
+        return k.gop || pl.gop || {};
+    }
+    function numField_(v) {
+        if (v === null || v === undefined || v === '') return 0;
+        const x = Number(v);
+        return isNaN(x) ? 0 : x;
+    }
+    /**
+     * OCC の値はデータソースにより 0〜1（比率）と 0〜100（％）が混在することがある。
+     * 内部の基準は 0〜1 に正規化する。
+     */
+    function normalizeOccRate01_(v) {
+        const x = numField_(v);
+        if (x <= 0) return 0;
+        // 0〜1.5 は比率とみなす（100% = 1.0）
+        if (x <= 1.5) return x;
+        // 1.5〜100 は％とみなす
+        if (x <= 100) return x / 100;
+        // 100超は異常値。9010 → 90.10 のようなケースを救済
+        if (x <= 10000) return (x / 100) / 100;
+        return 0;
+    }
+    /** 表示・グラフ用に 0〜100（％）へ */
+    function normalizeOccRatePct_(v) {
+        return normalizeOccRate01_(v) * 100;
+    }
+    function valGorField_(m, field, div) {
+        return Math.round(numField_(gorOf_(allMonthsData[m])[field]) / (div || 1));
+    }
+    function valGopField_(m, field, div) {
+        return Math.round(numField_(gopOf_(allMonthsData[m])[field]) / (div || 1));
+    }
+
+    // 年次：棒色の区切り（特殊ルールは撤去）
+    function isYearlyBarGray_(/* monthKey */) { return false; }
+
+    // 旧名互換用（全期を対象に扱う）
+    function isPostKaseMonth_(/* monthKey */) { return true; }
+
+    /**
+     * キャッシュ上ある月のみを合算した年度集計（途中年度対応）
+     * @param {string} fy 例「2025年度(2025/4-2026/3)」
+     * @param {{ mode?: 'full' | 'postKase' }} opts full=当期内データ全件 postKase=互換用（基本は同じ）
+     */
+    function aggregateFiscalYear_(fy, opts) {
+        opts = opts || {};
+        const mode = opts.mode || 'full';
+        const fyMonths = getFYMonths(fy);
+        const present  = fyMonths.filter(m => allMonthsData[m]);
+        const rows     = (mode === 'postKase')
+            ? present.filter(m => isPostKaseMonth_(m))
+            : present;
+        const n        = rows.length;
+
+        function num(v) {
+            if (v === null || v === undefined) return 0;
+            const x = Number(v);
+            return isNaN(x) ? 0 : x;
+        }
+
+        let sumGorA = 0, sumGorB = 0, sumGorP = 0;
+        let sumGopA = 0, sumGopB = 0, sumGopP = 0;
+        let sumMgmtA = 0, sumMgmtB = 0, sumMgmtP = 0;
+        let sumOwnA = 0, sumOwnB = 0, sumOwnP = 0;
+        let sumLabA = 0, sumLabB = 0, sumLabP = 0;
+        let sumUtilA = 0, sumUtilB = 0, sumUtilP = 0;
+
+        let occOccAcc = 0, occM = 0, occWN = 0;
+        let sumOccBud = 0, sumOccPrev = 0;
+        let occWBud = 0, occWPrev = 0;
+        let adrWAct = 0, adrWBud = 0, adrWPrev = 0, nightsSum = 0;
+        let adrActAcc = 0, adrBudAcc = 0, adrPrevAcc = 0, adrM = 0;
+
+        rows.forEach(m => {
+            const md = allMonthsData[m];
+            const k  = md.kpis || {};
+            const pl = md.pl   || {};
+
+            const gor = gorOf_(md);
+            sumGorA += num(gor.actual); sumGorB += num(gor.budget); sumGorP += num(gor.prevYear);
+
+            const gop = gopOf_(md);
+            sumGopA += num(gop.actual); sumGopB += num(gop.budget); sumGopP += num(gop.prevYear);
+
+            const mgmt = pl.mgmtFee || {};
+            sumMgmtA += num(mgmt.actual); sumMgmtB += num(mgmt.budget); sumMgmtP += num(mgmt.prevYear);
+
+            const owner = pl.ownerPayment || {};
+            sumOwnA += num(owner.actual); sumOwnB += num(owner.budget); sumOwnP += num(owner.prevYear);
+
+            const labor = pl.labor || {};
+            sumLabA += num(labor.actual); sumLabB += num(labor.budget); sumLabP += num(labor.prevYear);
+
+            const util = pl.utility || {};
+            sumUtilA += num(util.actual); sumUtilB += num(util.budget); sumUtilP += num(util.prevYear);
+
+            const occ = k.occ || {};
+            const rn  = num((k.roomNights || {}).actual);
+            if (occ.actual !== undefined && occ.actual !== null && occ.actual !== '') {
+                const occA01 = normalizeOccRate01_(occ.actual);
+                const occB01 = normalizeOccRate01_(occ.budget);
+                const occP01 = normalizeOccRate01_(occ.prevYear);
+                occOccAcc += occA01;
+                sumOccBud  += occB01;
+                sumOccPrev += occP01;
+                occM++;
+                if (rn > 0) {
+                    occWN    += occA01 * rn;
+                    occWBud  += occB01 * rn;
+                    occWPrev += occP01 * rn;
+                }
+            }
+
+            const adr = k.adr || {};
+            if (rn > 0) {
+                nightsSum += rn;
+                adrWAct  += num(adr.actual) * rn;
+                adrWBud  += num(adr.budget) * rn;
+                adrWPrev += num(adr.prevYear) * rn;
+            }
+            if (adr.actual !== undefined && adr.actual !== null && adr.actual !== '') {
+                adrActAcc += num(adr.actual); adrBudAcc += num(adr.budget); adrPrevAcc += num(adr.prevYear); adrM++;
+            }
+        });
+
+        const occMean = occM > 0 ? occOccAcc / occM : 0;
+
+        let occBudBase = 0, occPrevBase = 0;
+        if (nightsSum > 0) {
+            occBudBase  = occWBud / nightsSum;
+            occPrevBase = occWPrev / nightsSum;
+        } else if (occM > 0) {
+            occBudBase  = sumOccBud / occM;
+            occPrevBase = sumOccPrev / occM;
+        }
+
+        let adrActDisp = 0, adrBudDisp = 0, adrPrevDisp = 0;
+        if (nightsSum > 0) {
+            adrActDisp  = adrWAct / nightsSum;
+            adrBudDisp  = adrWBud / nightsSum;
+            adrPrevDisp = adrWPrev / nightsSum;
+        } else if (adrM > 0) {
+            adrActDisp  = adrActAcc / adrM;
+            adrBudDisp  = adrBudAcc / adrM;
+            adrPrevDisp = adrPrevAcc / adrM;
+        }
+
+        let occActDisp = occMean;
+        if (nightsSum > 0) occActDisp = occWN / nightsSum;
+
+        function pct(a, b) { return (b > 0) ? (a / b * 100).toFixed(1) + '%' : '0%'; }
+        function fmtYen(v) { return '¥' + Math.round(v || 0).toLocaleString(); }
+
+        const occSimpleMean = occM > 0 ? occOccAcc / occM : 0;
+        /** 月次に adr.actual がある月の単純平均。無いが泊数加重のみ取れる月は adrActDisp に合わせる（月平均が0になるのを防ぐ） */
+        const adrSimpleMean = adrM > 0 ? adrActAcc / adrM : (nightsSum > 0 ? adrActDisp : 0);
+
+        return {
+            n, fy,
+            sumGorA, sumGorB, sumGorP,
+            sumGopA, sumGopB, sumGopP,
+            sumMgmtA, sumMgmtB, sumMgmtP,
+            sumOwnA, sumOwnB, sumOwnP,
+            sumLabA, sumLabB, sumLabP,
+            sumUtilA, sumUtilB, sumUtilP,
+            occActDisp, occBudBase, occPrevBase, occM,
+            adrActDisp, adrBudDisp, adrPrevDisp,
+            occSimpleMean, adrSimpleMean,
+            fmtYen, pct,
+        };
+    }
+
+    /** 括弧内：当年度通期累計（aggregate mode full と同じ定義） */
+    function fillYearlyValNotes_(aggFull) {
+        const tag = aggFull.n === 12 ? '12ヶ月分' : ('データあり' + aggFull.n + 'ヶ月');
+        const pre = '（通期累計（' + tag + '）: ';
+        const f   = aggFull.fmtYen;
+        const occPct = (aggFull.occActDisp ? (aggFull.occActDisp * 100).toFixed(1) : '0') + '%';
+        const map = [
+            ['yr-note-sales',   pre + f(aggFull.sumGorA) + '）'],
+            ['yr-note-gop',     pre + f(aggFull.sumGopA) + '）'],
+            ['yr-note-opfee',   pre + f(aggFull.sumMgmtA) + '）'],
+            ['yr-note-owner',   pre + f(aggFull.sumOwnA) + '）'],
+            ['yr-note-occ',     pre + occPct + '）'],
+            ['yr-note-adr',     pre + f(aggFull.adrActDisp) + '）'],
+            ['yr-note-labor',   pre + f(aggFull.sumLabA) + '）'],
+        ];
+        map.forEach(function(pair) {
+            const el = document.getElementById(pair[0]);
+            if (el) el.textContent = pair[1];
+        });
+    }
+
+    function clearYearlyValNotes_() {
+        ['yr-note-sales','yr-note-gop','yr-note-opfee','yr-note-owner'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = '';
+        });
+    }
+
+    function clearYearlyMonthAvgs_() {
+        ['yr-avg-sales','yr-avg-gop','yr-avg-opfee','yr-avg-owner'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = '月平均: —';
+        });
+    }
+
+    function renderYearlyKPIs(fy) {
+        const noteEl = document.getElementById('yr-fy-note');
+        if (!noteEl) return;
+
+        const valIds = ['yr-val-sales','yr-val-gop','yr-val-opfee','yr-val-owner'];
+        const pctIds = [
+            'yr-yosan-sales','yr-sakutai-sales',
+            'yr-yosan-gop','yr-sakutai-gop',
+            'yr-yosan-opfee','yr-sakutai-opfee',
+            'yr-yosan-owner','yr-sakutai-owner'
+        ];
+
+        const agg = aggregateFiscalYearBiz_(fy);
+        if (agg.n === 0) {
+            noteEl.textContent = (fy || '（年度未選択）') + '：該当期のデータがありません。';
+            valIds.forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '—';
+            });
+            pctIds.forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = '—'; el.className = 'up'; }
+            });
+            clearYearlyValNotes_();
+            clearYearlyMonthAvgs_();
+            return;
+        }
+
+        const n = agg.n;
+        const tag = n === 12 ? '通期12ヶ月' : ('データあり ' + n + 'ヶ月');
+        noteEl.textContent = '【年次】' + fy + '（' + tag + '）。KPIは売上・粗利・販管費・営業利益の累計。';
+
+        function setText(id, v) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = v;
+        }
+        setText('yr-val-sales', agg.fmtYen(agg.salesA));
+        setText('yr-val-gop', agg.fmtYen(agg.grossA));
+        setText('yr-val-opfee', agg.fmtYen(agg.sgaA));
+        setText('yr-val-owner', agg.fmtYen(agg.opA));
+
+        setText('yr-avg-sales', '月平均: ' + agg.fmtYen(agg.salesA / n));
+        setText('yr-avg-gop', '月平均: ' + agg.fmtYen(agg.grossA / n));
+        setText('yr-avg-opfee', '月平均: ' + agg.fmtYen(agg.sgaA / n));
+        setText('yr-avg-owner', '月平均: ' + agg.fmtYen(agg.opA / n));
+
+        updateColorClass('yr-yosan-sales', agg.pct(agg.salesA, agg.salesB));
+        updateColorClass('yr-sakutai-sales', agg.pct(agg.salesA, agg.salesP));
+        updateColorClass('yr-yosan-gop', agg.pct(agg.grossA, agg.grossB));
+        updateColorClass('yr-sakutai-gop', agg.pct(agg.grossA, agg.grossP));
+        updateColorClass('yr-yosan-opfee', agg.pct(agg.sgaA, agg.sgaB), true);
+        updateColorClass('yr-sakutai-opfee', agg.pct(agg.sgaA, agg.sgaP), true);
+        updateColorClass('yr-yosan-owner', agg.pct(agg.opA, agg.opB));
+        updateColorClass('yr-sakutai-owner', agg.pct(agg.opA, agg.opP));
+    }
+
+    function aggregateFiscalYearBiz_(fy) {
+        const fyMonths = getFYMonths(fy);
+        const present = fyMonths.filter(m => allMonthsData[m]);
+        const rows = present;
+        const n = rows.length;
+
+        function num(v) {
+            if (v === null || v === undefined) return 0;
+            const x = Number(v);
+            return isNaN(x) ? 0 : x;
+        }
+        function yen(v) { return '¥' + Math.round(v || 0).toLocaleString(); }
+        function pct(a, b) { return (b > 0) ? (a / b * 100).toFixed(1) + '%' : '—'; }
+
+        let salesA = 0, salesB = 0, salesP = 0;
+        let grossA = 0, grossB = 0, grossP = 0;
+        let sgaA = 0, sgaB = 0, sgaP = 0;
+        let opA = 0, opB = 0, opP = 0;
+
+        rows.forEach(m => {
+            const md = allMonthsData[m] || {};
+            const pl = md.pl || {};
+            const sales = gorOf_(md) || {};
+            const cost = pl.salesCost || {};
+            const labor = pl.labor || {};
+            const util = pl.utility || {};
+            const other = pl.otherOpex || {};
+            const gop = gopOf_(md) || {};
+
+            const sA = num(sales.actual), sB = num(sales.budget), sP = num(sales.prevYear);
+            const cA = num(cost.actual), cB = num(cost.budget), cP = num(cost.prevYear);
+            const gA = sA - cA;
+            const gB = (sB || cB) ? (sB - cB) : 0;
+            const gP = (sP || cP) ? (sP - cP) : 0;
+            const sgA = num(labor.actual) + num(util.actual) + num(other.actual);
+            const sgB = num(labor.budget) + num(util.budget) + num(other.budget);
+            const sgP = num(labor.prevYear) + num(util.prevYear) + num(other.prevYear);
+            const opAct = (gop.actual !== undefined && gop.actual !== null) ? num(gop.actual) : (gA - sgA);
+            const opBud = (gop.budget !== undefined && gop.budget !== null) ? num(gop.budget) : (gB - sgB);
+            const opPre = (gop.prevYear !== undefined && gop.prevYear !== null) ? num(gop.prevYear) : (gP - sgP);
+
+            salesA += sA; salesB += sB; salesP += sP;
+            grossA += gA; grossB += gB; grossP += gP;
+            sgaA += sgA; sgaB += sgB; sgaP += sgP;
+            opA += opAct; opB += opBud; opP += opPre;
+        });
+
+        return {
+            n,
+            salesA, salesB, salesP,
+            grossA, grossB, grossP,
+            sgaA, sgaB, sgaP,
+            opA, opB, opP,
+            fmtYen: yen,
+            pct
+        };
+    }
+
+    // ============================================================
+    // セレクタ更新
+    // ============================================================
+    function updateYearSelector() {
+        const ySel = document.getElementById('year-selector');
+        ySel.innerHTML = '';
+        // 新しい年度（開始年）を先頭に
+        Object.keys(fiscalYearMap)
+            .sort((a, b) => (parseFiscalStartYear_(b) || 0) - (parseFiscalStartYear_(a) || 0))
+            .forEach(fy => {
+                const opt = document.createElement('option');
+                opt.value = fy;
+                opt.text  = fy;
+                ySel.add(opt);
+            });
+    }
+
+    function updateMonthSelector(fy) {
+        const mSel = document.getElementById('month-selector');
+        mSel.innerHTML = '';
+        (fiscalYearMap[fy] || []).forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.text  = (m.match(/\d+年(\d+月)/) || [])[1] || m; // "2026年3月" → "3月"
+            mSel.add(opt);
+        });
+    }
+
+    // ============================================================
+    // イベントハンドラ
+    // ============================================================
+    function onYearChange() {
+        const fy       = document.getElementById('year-selector').value;
+        const isYearly = document.getElementById('btn-yearly').classList.contains('active');
+
+        if (isYearly) {
+            renderYearlyCharts(fy);
+        } else {
+            updateMonthSelector(fy);
+            // 年度の最新月（先頭）を表示
+            const latestInFY = (fiscalYearMap[fy] || [])[0];
+            if (latestInFY && allMonthsData[latestInFY]) {
+                applyMonthData(allMonthsData[latestInFY]);
+            }
+            renderMonthlyKPIs();
+        }
+    }
+
+    function onMonthChange() {
+        const selectedMonth = document.getElementById('month-selector').value;
+        if (allMonthsData[selectedMonth]) {
+            applyMonthData(allMonthsData[selectedMonth]);
+        }
+        renderMonthlyKPIs();
+    }
+
+    // ============================================================
+    // 年次グラフ描画（選択年度の12ヶ月）— 棒：当年 actual / 線：前年度の同期月 actual
+    // ============================================================
+    function renderYearlyComboChart(containerId, dataBars, dataLine, formatType, monthKeysBars, prevFyLabel) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+
+        const legend = document.createElement('div');
+        legend.className = 'trend-line-legend';
+        const prevNote = prevFyLabel
+            ? '（' + prevFyLabel + 'の各月実績）'
+            : '（前年同期）';
+        legend.innerHTML =
+            '<span class="tlg-act">■ 今年（棒）</span>' +
+            '<span class="tlg-prev">— 昨年（線）' + prevNote + '</span>';
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'trend-line-svg');
+        svg.setAttribute('viewBox', '0 0 400 232');
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        const W = 400;
+        const H = 232;
+        const padL = 14;
+        const padR = 14;
+        const padT = 44;
+        const padB = 26;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+
+        function formatComboBarValue(v) {
+            if (formatType === 'yen' || formatType === 'raw') {
+                return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+            if (formatType === 'pct') {
+                return v.toFixed(1) + '%';
+            }
+            return String(Math.round(v));
+        }
+
+        const n = dataBars.length;
+        let maxVal = Math.max(0, ...dataBars, ...dataLine) * 1.12;
+        if (formatType === 'pct' && maxVal > 100) maxVal = 100;
+        if (maxVal <= 0) maxVal = 1;
+
+        function yAt(v) {
+            return padT + innerH * (1 - v / maxVal);
+        }
+        function yZero() {
+            return padT + innerH;
+        }
+        /** 各月を等幅スロットにし、棒・線・月名はスロット中央に揃える */
+        function xAt(i) {
+            if (n <= 0) return W / 2;
+            if (n === 1) return padL + innerW / 2;
+            return padL + (i + 0.5) * (innerW / n);
+        }
+
+        const slotW = n > 0 ? innerW / n : innerW;
+        const barW = slotW * 0.58;
+
+        for (let i = 0; i < n; i++) {
+            const v = dataBars[i];
+            const top = yAt(v);
+            const bot = yZero();
+            const h = Math.max(0, bot - top);
+            const rect = document.createElementNS(svgNS, 'rect');
+            rect.setAttribute('x', String(xAt(i) - barW / 2));
+            rect.setAttribute('y', String(top));
+            rect.setAttribute('width', String(barW));
+            rect.setAttribute('height', String(h));
+            rect.setAttribute('class', 'combo-bar-fill' + (monthKeysBars && monthKeysBars[i] && isYearlyBarGray_(monthKeysBars[i]) ? ' combo-bar-muted' : ''));
+            svg.appendChild(rect);
+        }
+
+        function pointsFor(arr) {
+            return arr.map(function(v, i) { return xAt(i) + ',' + yAt(v); }).join(' ');
+        }
+
+        const plPrev = document.createElementNS(svgNS, 'polyline');
+        plPrev.setAttribute('class', 'trend-line-prev');
+        plPrev.setAttribute('points', pointsFor(dataLine));
+
+        svg.appendChild(plPrev);
+
+        dataLine.forEach(function(v, i) {
+            const c = document.createElementNS(svgNS, 'circle');
+            c.setAttribute('cx', String(xAt(i)));
+            c.setAttribute('cy', String(yAt(v)));
+            c.setAttribute('r', '2.5');
+            c.setAttribute('class', 'trend-dot-prev');
+            svg.appendChild(c);
+        });
+
+        for (let i = 0; i < n; i++) {
+            const v = dataBars[i];
+            if (v === 0) continue;
+            const topY = yAt(v);
+            const t = document.createElementNS(svgNS, 'text');
+            t.setAttribute('x', String(xAt(i)));
+            t.setAttribute('y', String(Math.max(16, topY - 9)));
+            t.setAttribute('text-anchor', 'middle');
+            t.setAttribute('dominant-baseline', 'central');
+            t.setAttribute('class', 'combo-bar-value');
+            t.textContent = formatComboBarValue(v);
+            svg.appendChild(t);
+        }
+
+        for (let i = 0; i < n; i++) {
+            const mlab = document.createElementNS(svgNS, 'text');
+            mlab.setAttribute('x', String(xAt(i)));
+            mlab.setAttribute('y', String(H - 8));
+            mlab.setAttribute('text-anchor', 'middle');
+            mlab.setAttribute('dominant-baseline', 'alphabetic');
+            mlab.setAttribute('class', 'combo-xlabel-month');
+            mlab.textContent = months[i] || '';
+            svg.appendChild(mlab);
+        }
+
+        container.appendChild(legend);
+        container.appendChild(svg);
+    }
+
+    function renderYearlyCharts(fy) {
+        if (!fy) {
+            renderYearlyKPIs('');
+            return;
+        }
+        // 期の12ヶ月を固定で取得（データがない月は 0 で表示）
+        const fyMonths = getFYMonths(fy);
+        if (fyMonths.length !== 12) {
+            renderYearlyKPIs(fy);
+            return;
+        }
+        const fyPrevLabel = getPreviousFiscalYearLabel_(fy);
+        const fyMonthsPrev = fyPrevLabel ? getFYMonths(fyPrevLabel) : [];
+
+        // x 軸ラベルを期の月順に更新（常に 4月〜3月 の 12ヶ月）
+        months = fyMonths.map(m => (m.match(/\d+年(\d+月)/) || [])[1] || m);
+
+        function val(m, path, div) {
+            const parts = path.split('.');
+            let v = allMonthsData[m];
+            for (const p of parts) v = (v && v[p] !== undefined) ? v[p] : undefined;
+            return Math.round((v || 0) / (div || 1));
+        }
+        function num(v) { return numField_(v); }
+        function yenSales10k_(m) { return valGorField_(m, 'actual', 10000); }
+        function yenCost10k_(m) { return Math.round(num(((allMonthsData[m] || {}).pl || {}).salesCost ? ((allMonthsData[m].pl.salesCost || {}).actual) : 0) / 10000); }
+        function yenGross10k_(m) { return Math.round((num(gorOf_(allMonthsData[m]).actual) - num((((allMonthsData[m] || {}).pl || {}).salesCost || {}).actual)) / 10000); }
+        function yenSga10k_(m) {
+            const pl = ((allMonthsData[m] || {}).pl) || {};
+            return Math.round((num((pl.labor || {}).actual) + num((pl.utility || {}).actual) + num((pl.otherOpex || {}).actual)) / 10000);
+        }
+        function yenOp10k_(m) {
+            const md = allMonthsData[m] || {};
+            const gop = gopOf_(md) || {};
+            if (gop.actual !== undefined && gop.actual !== null) return Math.round(num(gop.actual) / 10000);
+            return Math.round((num(gorOf_(md).actual) - num(((md.pl || {}).salesCost || {}).actual) - (num(((md.pl || {}).labor || {}).actual) + num(((md.pl || {}).utility || {}).actual) + num(((md.pl || {}).otherOpex || {}).actual))) / 10000);
+        }
+
+        /**
+         * 昨年折れ線: 前年度（例: 2025年度(2025/4-2026/3) なら 2024年度(2024/4-2025/3)）の各月 actual のみ。
+         * キャッシュにその月が無い場合は 0（当月行の prevYear は前年同期ではないため使わない）。
+         */
+        function lineYenPrev_(pathActual, div) {
+            if (!fyMonthsPrev.length) {
+                return fyMonths.map(function() { return 0; });
+            }
+            return fyMonths.map(function(m, i) {
+                const mPrev = fyMonthsPrev[i];
+                if (mPrev && allMonthsData[mPrev]) {
+                    return val(mPrev, pathActual, div);
+                }
+                return 0;
+            });
+        }
+        function lineYenGorPrev_(div) {
+            if (!fyMonthsPrev.length) {
+                return fyMonths.map(function() { return 0; });
+            }
+            return fyMonths.map(function(m, i) {
+                const mPrev = fyMonthsPrev[i];
+                if (mPrev && allMonthsData[mPrev]) {
+                    return valGorField_(mPrev, 'actual', div);
+                }
+                return 0;
+            });
+        }
+        function lineYenGrossPrev_() {
+            if (!fyMonthsPrev.length) return fyMonths.map(function() { return 0; });
+            return fyMonths.map(function(m, i) {
+                const mPrev = fyMonthsPrev[i];
+                if (mPrev && allMonthsData[mPrev]) return yenGross10k_(mPrev);
+                return 0;
+            });
+        }
+        function lineYenSgaPrev_() {
+            if (!fyMonthsPrev.length) return fyMonths.map(function() { return 0; });
+            return fyMonths.map(function(m, i) {
+                const mPrev = fyMonthsPrev[i];
+                if (mPrev && allMonthsData[mPrev]) return yenSga10k_(mPrev);
+                return 0;
+            });
+        }
+        function lineYenOpPrev_() {
+            if (!fyMonthsPrev.length) return fyMonths.map(function() { return 0; });
+            return fyMonths.map(function(m, i) {
+                const mPrev = fyMonthsPrev[i];
+                if (mPrev && allMonthsData[mPrev]) return yenOp10k_(mPrev);
+                return 0;
+            });
+        }
+
+        renderYearlyComboChart('chart-trend-sales',
+            fyMonths.map(function(m) { return yenSales10k_(m); }),
+            lineYenGorPrev_(10000),
+            'yen', fyMonths, fyPrevLabel);
+        renderYearlyComboChart('chart-trend-gop',
+            fyMonths.map(function(m) { return yenGross10k_(m); }),
+            lineYenGrossPrev_(),
+            'yen', fyMonths, fyPrevLabel);
+        renderYearlyComboChart('chart-trend-opfee',
+            fyMonths.map(function(m) { return yenSga10k_(m); }),
+            lineYenSgaPrev_(),
+            'yen', fyMonths, fyPrevLabel);
+        renderYearlyComboChart('chart-trend-owner',
+            fyMonths.map(function(m) { return yenOp10k_(m); }),
+            lineYenOpPrev_(),
+            'yen', fyMonths, fyPrevLabel);
+
+        renderYearlyKPIs(fy);
+    }
+
+    // ============================================================
+    // 月次 KPI 描画
+    // ============================================================
+    function renderMonthlyKPIs() {
+        const d = kpiData.monthly;
+        function setText(id, v) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = v;
+        }
+        function setHtml(id, v) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = v;
+        }
+
+        setText('val-sales', d.valSales);
+        updateColorClass('yosan-sales',   d.yosanSales);
+        updateColorClass('sakutai-sales', d.sakutaiSales);
+
+        setText('val-gop', d.valGop);
+        updateColorClass('yosan-gop',   d.yosanGop);
+        updateColorClass('sakutai-gop', d.sakutaiGop);
+
+        setText('val-opfee', d.valOpFee);
+        updateColorClass('yosan-opfee',   d.yosanOpFee,   true);
+        updateColorClass('sakutai-opfee', d.sakutaiOpFee, true);
+
+        setText('val-owner', d.valOwner);
+        updateColorClass('yosan-owner',   d.yosanOwner);
+        updateColorClass('sakutai-owner', d.sakutaiOwner);
+
+        // 以降は「存在する場合のみ」更新（業種別にカードを出し分けるため）
+        setText('val-occ', d.valOcc);
+        updateColorClass('yosan-occ',   d.yosanOcc);
+        updateColorClass('sakutai-occ', d.sakutaiOcc);
+
+        setText('val-adr', d.valAdr);
+        updateColorClass('yosan-adr',   d.yosanAdr);
+        updateColorClass('sakutai-adr', d.sakutaiAdr);
+
+        setText('val-labor', d.valLabor);
+        updateColorClass('yosan-labor', d.yosanLabor, true);
+        updateColorClass('sakutai-labor', d.sakutaiLabor, true);
+
+        setHtml('summary-content', d.summaryHtml);
+    }
+
+    function updateColorClass(elementId, valueStr, reverseLogic = false) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.innerText = valueStr;
+        if (valueStr === '—') {
+            el.className = 'pl-muted';
+            return;
+        }
+        let isBad = valueStr.includes('-') || (valueStr.includes('%') && parseFloat(valueStr) < 100);
+        if (reverseLogic) {
+            isBad = valueStr.includes('+') || (valueStr.includes('%') && parseFloat(valueStr) > 100);
+        }
+        el.className = isBad ? 'down' : 'up';
+    }
+
+    // ============================================================
+    // ビュー切替
+    // ============================================================
+    function updateDashboardTitle_(view) {
+        const h1 = document.getElementById('dash-title');
+        const t = (view === 'yearly')
+            ? '年次損益ダッシュボード'
+            : '月次損益ダッシュボード';
+        if (h1) h1.textContent = t;
+        document.title = t;
+    }
+
+    function switchData(view) {
+        document.getElementById('btn-monthly').classList.remove('active');
+        document.getElementById('btn-yearly').classList.remove('active');
+        document.getElementById('btn-' + view).classList.add('active');
+
+        const viewMonthly = document.getElementById('view-monthly');
+        const viewYearly  = document.getElementById('view-yearly');
+        const monthSel    = document.getElementById('month-selector');
+
+        if (view === 'monthly') {
+            viewMonthly.style.display = 'block';
+            viewYearly.style.display  = 'none';
+            if (monthSel) monthSel.style.display = '';
+            renderMonthlyKPIs();
+        } else {
+            viewMonthly.style.display = 'none';
+            viewYearly.style.display  = 'block';
+            if (monthSel) monthSel.style.display = 'none';
+            const fy = document.getElementById('year-selector').value;
+            if (fy) renderYearlyCharts(fy);
+        }
+        updateDashboardTitle_(view);
+    }
+
+    // ============================================================
+    // GAS データ連携
+    // ============================================================
+    function applyMonthData(monthData) {
+        const kpis  = (monthData && monthData.kpis) || {};
+        const pl    = (monthData && monthData.pl)   || {};
+        const gor   = gorOf_(monthData);
+        const gop   = gopOf_(monthData);
+        const occ   = kpis.occ        || {};
+        const adr   = kpis.adr        || {};
+        const labor = pl.labor        || {};
+
+        function fmtYen(v) { return '¥' + Math.round(v || 0).toLocaleString(); }
+        function pct(a, b) { return (b > 0) ? (a / b * 100).toFixed(1) + '%' : '—'; }
+
+        // Excel損益表ベースの派生指標（売上/粗利/販管費/営業利益）
+        const salesA = numField_(gor.actual);
+        const salesB = numField_(gor.budget);
+        const salesP = numField_(gor.prevYear);
+        const costA  = numField_((pl.salesCost || {}).actual);
+        const costB  = numField_((pl.salesCost || {}).budget);
+        const costP  = numField_((pl.salesCost || {}).prevYear);
+        const grossA = salesA - costA;
+        const grossB = (salesB || costB) ? (salesB - costB) : 0;
+        const grossP = (salesP || costP) ? (salesP - costP) : 0;
+        const utilF  = (pl.utility || {});
+        const otherF = (pl.otherOpex || {});
+        const sgaA   = numField_(labor.actual) + numField_(utilF.actual) + numField_(otherF.actual);
+        const sgaB   = numField_(labor.budget) + numField_(utilF.budget) + numField_(otherF.budget);
+        const sgaP   = numField_(labor.prevYear) + numField_(utilF.prevYear) + numField_(otherF.prevYear);
+        const opA    = (gop && gop.actual !== undefined && gop.actual !== null) ? numField_(gop.actual) : (grossA - sgaA);
+        const opB    = (gop && gop.budget !== undefined && gop.budget !== null) ? numField_(gop.budget) : (grossB - sgaB);
+        const opP    = (gop && gop.prevYear !== undefined && gop.prevYear !== null) ? numField_(gop.prevYear) : (grossP - sgaP);
+
+        kpiData.monthly.valSales     = fmtYen(salesA);
+        kpiData.monthly.yosanSales   = pct(salesA, salesB);
+        kpiData.monthly.sakutaiSales = pct(salesA, salesP);
+
+        kpiData.monthly.valGop       = fmtYen(grossA);
+        kpiData.monthly.yosanGop     = pct(grossA, grossB);
+        kpiData.monthly.sakutaiGop   = pct(grossA, grossP);
+        const occA01 = normalizeOccRate01_(occ.actual);
+        const occB01 = normalizeOccRate01_(occ.budget);
+        const occP01 = normalizeOccRate01_(occ.prevYear);
+        kpiData.monthly.valOcc       = (occA01 ? (occA01 * 100).toFixed(1) : '0') + '%';
+        // 目標比・昨対比は他KPIと同様「実績÷目標・前年」（％）。Excel列の差分(vsBudget等)はpt表記のため使わない。
+        kpiData.monthly.yosanOcc     = pct(occA01, occB01);
+        kpiData.monthly.sakutaiOcc   = pct(occA01, occP01);
+        kpiData.monthly.valAdr       = fmtYen(adr.actual);
+        kpiData.monthly.yosanAdr     = pct(adr.actual,   adr.budget);
+        kpiData.monthly.sakutaiAdr   = pct(adr.actual,   adr.prevYear);
+        // KPIカード上は販管費/営業利益に差し替え
+        kpiData.monthly.valOpFee     = fmtYen(sgaA);
+        kpiData.monthly.yosanOpFee   = pct(sgaA, sgaB);
+        kpiData.monthly.sakutaiOpFee = pct(sgaA, sgaP);
+        kpiData.monthly.valOwner     = fmtYen(opA);
+        kpiData.monthly.yosanOwner   = pct(opA, opB);
+        kpiData.monthly.sakutaiOwner = pct(opA, opP);
+        kpiData.monthly.valLabor     = fmtYen(labor.actual);
+        kpiData.monthly.yosanLabor   = pct(labor.actual, labor.budget);
+        kpiData.monthly.sakutaiLabor = pct(labor.actual, labor.prevYear);
+
+        // 当月総括：Excelアップロード時など summaryHtml が空でも自動生成する
+        kpiData.monthly.summaryHtml = generateMonthlySummaryHtml_(monthData);
+
+        renderPLStatement_(monthData);
+    }
+
+    function generateMonthlySummaryHtml_(monthData) {
+        const md = monthData || {};
+        const pl = md.pl || {};
+        const sales = gorOf_(md); // {actual,budget,prevYear}
+
+        const monthKey = (document.getElementById('month-selector') || {}).value || '';
+        const idx = monthKey ? monthList.indexOf(monthKey) : -1;
+        const prevKey = (idx > 0) ? monthList[idx - 1] : '';
+        const prev = prevKey ? (allMonthsData[prevKey] || {}) : {};
+        const prevPl = prev.pl || {};
+        const prevSales = gorOf_(prev);
+
+        function num(v) { return numField_(v); }
+        function kYen(v) { return Math.round((v || 0) / 1000).toLocaleString(); }
+        function kYenSigned(v) {
+            const x = Math.round((v || 0) / 1000);
+            if (x === 0) return '0';
+            return (x > 0 ? '+' : '−') + Math.abs(x).toLocaleString();
+        }
+        function pct1(a, b) { return (b > 0) ? (a / b * 100) : NaN; }
+        function pctStr(v) { return isNaN(v) ? '—' : v.toFixed(1) + '%'; }
+        function diff(a, b) { return (a || 0) - (b || 0); }
+
+        const salesA = num(sales.actual);
+        const costA  = num((pl.salesCost || {}).actual);
+        const grossA = salesA - costA;
+        const sgaA   = num((pl.labor || {}).actual) + num((pl.utility || {}).actual) + num((pl.otherOpex || {}).actual);
+        const opA    = (md.kpis && md.kpis.gop && md.kpis.gop.actual !== undefined && md.kpis.gop.actual !== null)
+            ? num(md.kpis.gop.actual)
+            : (grossA - sgaA);
+
+        const salesPm = num(prevSales.actual);
+        const costPm  = num((prevPl.salesCost || {}).actual);
+        const grossPm = salesPm - costPm;
+        const sgaPm   = num((prevPl.labor || {}).actual) + num((prevPl.utility || {}).actual) + num((prevPl.otherOpex || {}).actual);
+        const opPm    = (prev.kpis && prev.kpis.gop && prev.kpis.gop.actual !== undefined && prev.kpis.gop.actual !== null)
+            ? num(prev.kpis.gop.actual)
+            : (grossPm - sgaPm);
+
+        const gmA = pct1(grossA, salesA);
+        const gmPm = pct1(grossPm, salesPm);
+        const opmA = pct1(opA, salesA);
+        const opmPm = pct1(opPm, salesPm);
+
+        // コスト内訳の前年差（前月比）で一番インパクトが大きい項目を拾う
+        const costParts = [
+            { key: '人件費', a: num((pl.labor || {}).actual), pm: num((prevPl.labor || {}).actual) },
+            { key: 'その他経費', a: num((pl.otherOpex || {}).actual), pm: num((prevPl.otherOpex || {}).actual) }
+        ];
+        costParts.forEach(x => x.delta = diff(x.a, x.pm));
+        costParts.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+        const topCost = costParts[0];
+
+        const title = monthKey ? `■ ${monthKey} 概況` : '■ 当月 概況';
+        const bullets = [];
+        bullets.push(`売上: ${kYen(salesA)}（前月比 ${kYenSigned(diff(salesA, salesPm))}）`);
+        bullets.push(`粗利: ${kYen(grossA)} / 粗利率: ${pctStr(gmA)}（前月差 ${isNaN(gmA) || isNaN(gmPm) ? '—' : ((gmA - gmPm).toFixed(1) + 'pt')}）`);
+        bullets.push(`販管費: ${kYen(sgaA)}（前月比 ${kYenSigned(diff(sgaA, sgaPm))}）`);
+        bullets.push(`営業利益: ${kYen(opA)} / 利益率: ${pctStr(opmA)}（前月比 ${kYenSigned(diff(opA, opPm))}）`);
+        if (topCost && topCost.delta !== 0) {
+            bullets.push(`コスト増減の主因: ${topCost.key} ${kYenSigned(topCost.delta)}（前月比）`);
+        }
+
+        // Excel内に summaryHtml がある場合はそれを優先しつつ、無いときは自動生成のみ
+        if (md && md.summaryHtml && String(md.summaryHtml).trim()) return md.summaryHtml;
+
+        return `
+            <div class="summary-section">
+                <p>${title}</p>
+                <ul>
+                    ${bullets.map(x => `<li>${x}</li>`).join('')}
+                    ${prevKey ? `<li class="note">※ 前月は ${prevKey} を参照</li>` : `<li class="note">※ 前月データが無いので前月比は省略されます</li>`}
+                </ul>
+            </div>
+        `;
+    }
+
+    function renderPLStatement_(monthData) {
+        const host = document.getElementById('pl-statement');
+        const labelEl = document.getElementById('pl-month-label');
+        if (!host) return;
+        const md = monthData || {};
+        const pl = md.pl || {};
+
+        const currentMonth = (document.getElementById('month-selector') || {}).value || '';
+        if (labelEl) labelEl.innerText = currentMonth ? currentMonth + '（単位：千円）' : '（単位：千円）';
+
+        function num(v) { return numField_(v); }
+        function kYen(v) { return Math.round((v || 0) / 1000).toLocaleString(); }
+        function kYenSigned(v) {
+            const x = Math.round((v || 0) / 1000);
+            if (x === 0) return '0';
+            return (x > 0 ? '+' : '−') + Math.abs(x).toLocaleString();
+        }
+        function diff(a, b) { return (a || 0) - (b || 0); }
+        function pct01(a, b) { return b > 0 ? (a / b) : 0; }
+        function pctStr01(x) { return (x * 100).toFixed(1) + '%'; }
+
+        // 代表値：売上＝GOR（売上系の合算）とみなす
+        const sales = gorOf_(md); // {actual,budget,prevYear}
+        const salesCost = pl.salesCost || {}; // 売上原価（任意）
+        const labor = pl.labor || {};
+        const utility = pl.utility || {};
+        const otherOpex = pl.otherOpex || {}; // その他経費（任意）
+
+        const salesA = num(sales.actual), salesB = num(sales.budget), salesP = num(sales.prevYear);
+        const costA = num(salesCost.actual), costB = num(salesCost.budget), costP = num(salesCost.prevYear);
+        const grossA = salesA - costA, grossB = salesB - costB, grossP = salesP - costP;
+        const opexA = num(labor.actual) + num(utility.actual) + num(otherOpex.actual);
+        const opexB = num(labor.budget) + num(utility.budget) + num(otherOpex.budget);
+        const opexP = num(labor.prevYear) + num(utility.prevYear) + num(otherOpex.prevYear);
+        const opA = grossA - opexA, opB = grossB - opexB, opP = grossP - opexP;
+
+        const xr = pl._excelRows || null;
+        function rowEnabled_(k) {
+            if (!xr || !xr[k]) return true; // 旧データ互換：フラグが無い場合は従来どおり全表示
+            return !!xr[k];
+        }
+
+        const rows = [];
+        rows.push({ id: 'hasSales',   label: '売上', a: salesA, b: salesB, p: salesP, kind: 'good' });
+        if (rowEnabled_('hasSalesCost')) {
+            rows.push({ id: 'hasSalesCost', label: '売上原価', sub: true, a: costA, b: costB, p: costP, kind: 'cost' });
+        }
+        if (rowEnabled_('hasGross')) {
+            rows.push({ id: 'hasGross', label: '粗利', total: true, a: grossA, b: grossB, p: grossP, kind: 'good' });
+            rows.push({ id: 'hasGross', label: '粗利率', ratio: true, a: pct01(grossA, salesA), b: pct01(grossB, salesB), p: pct01(grossP, salesP), kind: 'good' });
+        }
+        if (rowEnabled_('hasLabor')) {
+            rows.push({ id: 'hasLabor', label: '人件費', sub: true, a: num(labor.actual), b: num(labor.budget), p: num(labor.prevYear), kind: 'cost' });
+        }
+        if (rowEnabled_('hasOtherOpex')) {
+            rows.push({ id: 'hasOtherOpex', label: 'その他経費', sub: true, a: num(otherOpex.actual), b: num(otherOpex.budget), p: num(otherOpex.prevYear), kind: 'cost' });
+        }
+        if (rowEnabled_('hasOp')) {
+            rows.push({ id: 'hasOp', label: '営業利益', total: true, a: opA, b: opB, p: opP, kind: 'good' });
+            rows.push({ id: 'hasOp', label: '営業利益率', ratio: true, a: pct01(opA, salesA), b: pct01(opB, salesB), p: pct01(opP, salesP), kind: 'good' });
+        }
+
+        function cell(text, cls) {
+            const d = document.createElement('div');
+            d.className = 'pl-cell ' + (cls || '');
+            d.textContent = text;
+            return d;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'pl-grid';
+        grid.appendChild(cell('科目', 'pl-head'));
+        grid.appendChild(cell('実績', 'pl-head pl-num'));
+        grid.appendChild(cell('目標', 'pl-head pl-num pl-hide-sm'));
+        grid.appendChild(cell('前年差', 'pl-head pl-num'));
+
+        rows.forEach(r => {
+            const labelCls = ['pl-label'];
+            if (r.sub) labelCls.push('sub');
+            if (r.total) labelCls.push('total');
+
+            const a = num(r.a), b = num(r.b), p = num(r.p);
+            const diffPrev = diff(a, p);
+            const isCost = r.kind === 'cost';
+            const good = isCost ? (diffPrev <= 0) : (diffPrev >= 0);
+
+            grid.appendChild(cell(r.label, labelCls.join(' ')));
+            if (r.ratio) {
+                grid.appendChild(cell(pctStr01(r.a || 0), 'pl-num'));
+                grid.appendChild(cell(pctStr01(r.b || 0), 'pl-num pl-hide-sm pl-muted'));
+                grid.appendChild(cell(((r.a || 0) - (r.p || 0) >= 0 ? '+' : '−') + pctStr01(Math.abs((r.a || 0) - (r.p || 0))), 'pl-num ' + (((r.a || 0) - (r.p || 0)) === 0 ? 'pl-muted' : (((r.a || 0) - (r.p || 0)) >= 0 ? 'up' : 'down'))));
+            } else {
+                grid.appendChild(cell(kYen(a), 'pl-num'));
+                grid.appendChild(cell(kYen(b), 'pl-num pl-hide-sm pl-muted'));
+                grid.appendChild(cell(kYenSigned(diffPrev), 'pl-num ' + (diffPrev === 0 ? 'pl-muted' : (good ? 'up' : 'down'))));
+            }
+        });
+
+        host.innerHTML = '';
+        host.appendChild(grid);
+    }
+
+    const DASH_CACHE_KEY_ = 'plDash.cache.v1';
+
+    function hasAnyMonthsData_() {
+        return !!(allMonthsData && Object.keys(allMonthsData).length > 0);
+    }
+
+    function mergePayload_(base, incoming) {
+        base = base || { monthList: [], months: {} };
+        incoming = incoming || { monthList: [], months: {} };
+
+        const outMonths = Object.assign({}, base.months || {});
+        const inMonths  = incoming.months || {};
+        const keys = Object.keys(inMonths);
+
+        function mergeMonth_(a, b) {
+            a = a || {};
+            b = b || {};
+            const o = {
+                kpis: Object.assign({}, a.kpis || {}),
+                pl: Object.assign({}, a.pl || {}),
+            };
+            if (b.kpis) o.kpis = Object.assign(o.kpis, b.kpis);
+            if (b.pl)   o.pl   = deepMergePl_(o.pl, b.pl);
+            if (b.summaryHtml !== undefined && b.summaryHtml !== null) {
+                const ns = String(b.summaryHtml).trim();
+                const os = String(a.summaryHtml || '').trim();
+                o.summaryHtml = (ns && (!os || ns !== os)) ? ns : (os || ns);
+            } else {
+                o.summaryHtml = a.summaryHtml || '';
+            }
+            return o;
+        }
+
+        function deepMergePl_(a, b) {
+            a = a || {};
+            b = b || {};
+            const keysPl = new Set([].concat(Object.keys(a), Object.keys(b)));
+            const o = Object.assign({}, a);
+            keysPl.forEach(k => {
+                if (!b || b[k] === undefined) return;
+                const av = a[k];
+                const bv = b[k];
+                if (isPlainObj_(av) && isPlainObj_(bv) && (('actual' in av) || ('actual' in bv))) {
+                    o[k] = mergeKpi3_(av, bv);
+                } else if (isPlainObj_(av) && isPlainObj_(bv)) {
+                    o[k] = Object.assign({}, av, bv);
+                } else {
+                    o[k] = (bv === undefined) ? av : bv;
+                }
+            });
+            return o;
+        }
+
+        function isPlainObj_(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+
+        // actual/budget/prevYear がある想定。新しい方が“意味のある数値”を持つならそちらを採用（0上書きを避ける）
+        function mergeKpi3_(a, b) {
+            a = a || {};
+            b = b || {};
+            return {
+                actual: pickNumField_(a.actual, b.actual),
+                budget: pickNumField_(a.budget, b.budget),
+                prevYear: pickNumField_(a.prevYear, b.prevYear)
+            };
+        }
+        function pickNumField_(av, bv) {
+            const aHas = (av !== undefined && av !== null && av !== '');
+            const bHas = (bv !== undefined && bv !== null && bv !== '');
+            if (!aHas) return bHas ? bv : av;
+            if (!bHas) return av;
+            const an = numField_(av);
+            const bn = numField_(bv);
+            if (bn !== 0) return bv;
+            return av;
+        }
+
+        keys.forEach(mk => {
+            if (!outMonths[mk]) {
+                outMonths[mk] = inMonths[mk];
+                return;
+            }
+            outMonths[mk] = mergeMonth_(outMonths[mk], inMonths[mk]);
+        });
+
+        // monthList: 和集合 → 年でソート
+        const set = new Set([].concat(base.monthList || [], incoming.monthList || [], Object.keys(outMonths)));
+        const mergedList = Array.from(set).filter(Boolean);
+        mergedList.sort(compareMonthKey_);
+
+        return { monthList: mergedList, months: outMonths };
+    }
+
+    function compareMonthKey_(a, b) {
+        const ra = String(a).match(/(\d+)年(\d+)月/);
+        const rb = String(b).match(/(\d+)年(\d+)月/);
+        if (!ra || !rb) return String(a).localeCompare(String(b), 'ja');
+        const ya = parseInt(ra[1], 10), ma = parseInt(ra[2], 10);
+        const yb = parseInt(rb[1], 10), mb = parseInt(rb[2], 10);
+        if (ya !== yb) return ya - yb;
+        return ma - mb;
+    }
+
+    function saveToLocalCache_(payload) {
+        try {
+            localStorage.setItem(DASH_CACHE_KEY_, JSON.stringify({
+                v: 1,
+                updatedAt: Date.now(),
+                monthList: payload.monthList || [],
+                months: payload.months || {}
+            }));
+        } catch (e) {
+            console.warn('localStorage 保存失敗:', e);
+        }
+    }
+
+    function loadFromLocalCache_() {
+        try {
+            const raw = localStorage.getItem(DASH_CACHE_KEY_);
+            if (!raw) return null;
+            const o = JSON.parse(raw);
+            if (!o || !o.months) return null;
+            return { monthList: o.monthList || Object.keys(o.months || {}), months: o.months };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function setUploadUiBusy_(busy) {
+        const btn = document.getElementById('btn-upload');
+        const input = document.getElementById('excel-input');
+        if (input) input.disabled = !!busy;
+        if (!btn) return;
+        if (btn.tagName === 'LABEL' || (btn.getAttribute('for') === 'excel-input')) {
+            if (busy) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('is-busy'); btn.style.opacity = '0.65'; btn.style.pointerEvents = 'none'; }
+            else { btn.removeAttribute('aria-disabled'); btn.classList.remove('is-busy'); btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+        } else {
+            btn.disabled = !!busy;
+        }
+        if (btn && !busy) {
+            if (String(btn.textContent).includes('読み込み')) btn.textContent = 'Excelを選択';
+        } else if (btn && busy) {
+            btn.textContent = '読み込み中...';
+        }
+    }
+
+    function showDashboardIfData_() {
+        const gate = document.getElementById('upload-gate');
+        const vm = document.getElementById('view-monthly');
+        const vy = document.getElementById('view-yearly');
+        if (gate) gate.style.display = 'none';
+        if (vm) vm.style.display = 'block';
+        if (vy) vy.style.display = 'none';
+        const ySel = document.getElementById('year-selector');
+        const mSel = document.getElementById('month-selector');
+        if (ySel) ySel.disabled = false;
+        if (mSel) mSel.disabled = false;
+    }
+
+    function tryLoadLocalCache_() {
+        if (typeof google !== 'undefined' && google.script && google.script.run) return false;
+        const s = loadFromLocalCache_();
+        if (!s) return false;
+        applyGASData(s, { mode: 'replace' });
+        return true;
+    }
+
+    function applyGASData(resp, opts) {
+        opts = opts || {};
+        const mode = opts.mode || (hasAnyMonthsData_() ? 'merge' : 'replace');
+
+        const next = (mode === 'replace')
+            ? { monthList: (resp && resp.monthList) || [], months: (resp && resp.months) || {} }
+            : mergePayload_({ monthList, months: allMonthsData }, { monthList: (resp && resp.monthList) || [], months: (resp && resp.months) || {} });
+
+        allMonthsData = next.months   || {};
+        monthList     = next.monthList || [];
+
+        // 前年同月（昨対比）を、同じ月キーの「前年データ」がある場合に自動補完する
+        // ※前年のExcelもアップロードしていることが前提（単一ファイルだけでは昨対比の元データが存在しないため）
+        fillPrevYearFromCache_();
+
+        if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+            saveToLocalCache_({ monthList, months: allMonthsData });
+        }
+
+        // 年度マップを構築
+        fiscalYearMap = buildFiscalYearMap();
+
+        // 最新月とその年度を特定
+        const latest   = monthList[monthList.length - 1];
+        const latestFY = latest ? monthToFY(latest) : '';
+
+        // 年度セレクタを初期化（最新年度を選択）
+        updateYearSelector();
+        const ySel = document.getElementById('year-selector');
+        if (ySel && latestFY) ySel.value = latestFY;
+
+        // 月セレクタを最新年度で初期化（最新月を選択）
+        updateMonthSelector(latestFY);
+        const mSel = document.getElementById('month-selector');
+        if (mSel && latest) mSel.value = latest;
+
+        // 最新月の KPI データを反映
+        if (latest && allMonthsData[latest]) {
+            applyMonthData(allMonthsData[latest]);
+        }
+
+        if (hasAnyMonthsData_()) showDashboardIfData_();
+        switchData('monthly');
+    }
+
+    function fillPrevYearFromCache_() {
+        if (!allMonthsData || !monthList || monthList.length === 0) return;
+
+        function mkPrev_(mk) {
+            const m = String(mk || '').match(/(\d+)年(\d+)月/);
+            if (!m) return '';
+            const y = parseInt(m[1], 10);
+            const mon = parseInt(m[2], 10);
+            return (y - 1) + '年' + mon + '月';
+        }
+        function num(v) { return numField_(v); }
+        function setPrevIfMissing_(obj, key, prevActual) {
+            if (!obj) return;
+            const cur = obj[key];
+            if (num(cur) !== 0) return;
+            if (num(prevActual) === 0) return;
+            obj[key] = prevActual;
+        }
+
+        monthList.forEach(mk => {
+            const prevKey = mkPrev_(mk);
+            if (!prevKey) return;
+            const cur = allMonthsData[mk] || {};
+            const prev = allMonthsData[prevKey] || null;
+            if (!prev) return;
+
+            // 売上（GOR）
+            const curSales = gorOf_(cur);
+            const prevSales = gorOf_(prev);
+            if (curSales && prevSales) setPrevIfMissing_(curSales, 'prevYear', prevSales.actual);
+
+            // 営業利益（GOP）※Excel損益表由来の簡易営業利益を想定
+            const curGop = gopOf_(cur);
+            const prevGop = gopOf_(prev);
+            if (curGop && prevGop) setPrevIfMissing_(curGop, 'prevYear', prevGop.actual);
+
+            // PL（売上原価・販管内訳）
+            const cpl = cur.pl || (cur.pl = {});
+            const ppl = prev.pl || {};
+            ['salesCost','labor','utility','otherOpex','mgmtFee','ownerPayment'].forEach(k => {
+                const co = cpl[k];
+                const po = ppl[k];
+                if (!co || !po) return;
+                setPrevIfMissing_(co, 'prevYear', po.actual);
+            });
+        });
+    }
+
+    function loadGASData() {
+        if (isGasRuntime_()) {
+  google.script.run
+    .withSuccessHandler(function(json) {
+                    try { applyGASData(JSON.parse(json), { mode: 'replace' }); }
+                    catch(e) { console.error('データ変換エラー:', e); switchData('monthly'); }
+    })
+    .withFailureHandler(function(err) {
+                    console.error('GAS エラー:', err);
+                    switchData('monthly');
+    })
+    .getAllData();
+        } else {
+            // 静的デプロイ時：保存が無い場合はゲート
+            if (!tryLoadLocalCache_()) {
+                showUploadGateOnly_();
+            }
+        }
+    }
+
+    async function loadStaticData_() {
+        try {
+            const resp = await fetch('./data/all-data.json', { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const json = await resp.json();
+            applyGASData(json);
+        } catch (e) {
+            console.warn('静的データの読み込みに失敗:', e);
+            switchData('monthly');
+        }
+    }
+
+    function showUploadGateOnly_() {
+        const gate = document.getElementById('upload-gate');
+        const vm = document.getElementById('view-monthly');
+        const vy = document.getElementById('view-yearly');
+        if (gate) gate.style.display = 'block';
+        if (vm) vm.style.display = 'none';
+        if (vy) vy.style.display = 'none';
+
+        // セレクタはデータが入るまで触れないようにする
+        const ySel = document.getElementById('year-selector');
+        const mSel = document.getElementById('month-selector');
+        if (ySel) { ySel.disabled = true; ySel.innerHTML = '<option>アップロード待ち</option>'; }
+        if (mSel) { mSel.disabled = true; mSel.innerHTML = '<option>-</option>'; }
+    }
+
+    function initExcelUpload_() {
+        const input = document.getElementById('excel-input');
+        if (!input) return;
+
+        input.addEventListener('change', async () => {
+            const f = input.files && input.files[0];
+            if (!f) return;
+            try {
+                if (typeof XLSX === 'undefined') {
+                    throw new Error('Excel読込ライブラリ（XLSX）が読み込めていません。ネットワーク制限/ファイル配置をご確認ください。');
+                }
+                setUploadUiBusy_(true);
+                const arrayBuf = await f.arrayBuffer();
+                const wb = XLSX.read(arrayBuf, { type: 'array' });
+                const sheetName = wb.SheetNames[0];
+                const ws = wb.Sheets[sheetName];
+                const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+
+                const parsed = parsePLExcelAoa_(aoa);
+                if (!parsed || !parsed.monthList || parsed.monthList.length === 0) {
+                    throw new Error('Excelの形式を判定できませんでした（Sheet1の表構造を確認してください）');
+                }
+                // 2回目以降は上書きではなくマージ
+                applyGASData(parsed, { mode: 'merge' });
+            } catch (e) {
+                console.error('Excel読込エラー:', e);
+                alert('Excelの読み込みに失敗しました。\n\n' + (e && e.message ? e.message : e));
+            } finally {
+                setUploadUiBusy_(false);
+                input.value = '';
+            }
+        });
+    }
+
+    /**
+     * 損益表（4月→3月の月次列想定）AOA から months/monthList 形式へ変換
+     * - ヘッダ行：A列が「科目」等、以降に「4月…3月」
+     * - 値：千円（内部は円へ変換）
+     */
+    function parsePLExcelAoa_(aoa) {
+        if (!Array.isArray(aoa) || aoa.length < 5) return null;
+
+        const cell = (r, c) => (aoa[r] && aoa[r][c] !== undefined ? aoa[r][c] : null);
+        const str = v => String(v === null || v === undefined ? '' : v).replace(/\r/g, '').trim();
+        const toNum = v => {
+            if (v === null || v === undefined || v === '') return 0;
+            if (typeof v === 'number') return isNaN(v) ? 0 : v;
+            // "48,333" や "¥48,333"、"(130)"、"−130" 等を想定して正規化
+            let s = String(v).trim();
+            if (!s) return 0;
+            const isParenNeg = /^\(.*\)$/.test(s);
+            if (isParenNeg) s = s.slice(1, -1);
+            s = s
+                .replace(/[\u2212\uFE63\uFF0D]/g, '-') // 各種マイナス記号 → "-"
+                .replace(/[,\s\u00A0\u3000]/g, '')      // カンマ/空白類除去
+                .replace(/^¥/, '')                      // 先頭の通貨記号
+                .replace(/%$/, '');                     // 末尾の％
+            const x = Number(s);
+            if (isNaN(x)) return 0;
+            return isParenNeg ? -x : x;
+        };
+
+        function scanRowsForHeader_() {
+            for (let r = 0; r < Math.min(60, aoa.length); r++) {
+                const row = aoa[r] || [];
+                let hasSubject = false;
+                let monCount = 0;
+                let hasGoalCols = false;
+                for (let c = 0; c < row.length; c++) {
+                    const t = str(row[c]);
+                    if (t && /科目|勘定|行/.test(t)) hasSubject = true;
+                    if (/^(\d{1,2})\s*月$/.test(t)) monCount++;
+                    const ns = t.replace(/\s/g, '');
+                    if (/年間.*目標|年.*目標/.test(ns) || /月次.*目標/.test(ns)) hasGoalCols = true;
+                }
+                // 「科目 + 月列 +（できれば）目標列」がある行を優先
+                if (monCount >= 6 && hasSubject && hasGoalCols) return r;
+                if (monCount >= 6 && hasSubject) return r;
+            }
+            // フォールバック：3行目(0-based=3) 旧サンプル互換
+            return 3;
+        }
+
+        // 期間推定：シート上の表記（結合セル等は複数行走査）
+        function scanForPeriod_() {
+            for (let r = 0; r < Math.min(12, aoa.length); r++) {
+                for (let c = 0; c < Math.min(8, (aoa[r] || []).length); c++) {
+                    const t = str(cell(r, c));
+                    const m = t.match(/(\d{4})\s*年\s*4\s*月[\s\u00A0\u3000]*[〜~―－\-~～][\s\u00A0\u3000]*(\d{4})\s*年\s*3\s*月/);
+                    if (m) return { startYear: Number(m[1]), endYear: Number(m[2]) };
+                }
+            }
+            return { startYear: null, endYear: null };
+        }
+        const period = scanForPeriod_();
+        const startYear = period.startYear;
+        const endYear   = period.endYear;
+
+        const headerRowIdx = scanRowsForHeader_();
+        const header = aoa[headerRowIdx] || [];
+
+        function scanGoalColsNearHeader_() {
+            let ann = -1, mon = -1;
+            const r0 = Math.max(0, headerRowIdx - 3);
+            const r1 = Math.min(aoa.length - 1, headerRowIdx + 3);
+            for (let r = r0; r <= r1; r++) {
+                const row = aoa[r] || [];
+                for (let c = 0; c < row.length; c++) {
+                    const h = str(row[c]).replace(/\s/g, '');
+                    if (!h) continue;
+                    if (ann < 0 && /年間.*目標|年.*目標/.test(h)) ann = c;
+                    if (mon < 0 && /月次.*目標/.test(h)) mon = c;
+                }
+            }
+            return { ann, mon };
+        }
+
+        // 右側拡張列（合計 / 年間目標 / 月次目標 / 達成率）
+        // 可能なら見出し名から検出。見出しが無い/崩れている場合は固定列（O=年間目標, P=月次目標）へフォールバック。
+        let colTotal = -1, colAnnualGoal = -1, colMonthlyGoal = -1, colAch = -1;
+        for (let c = 0; c < header.length; c++) {
+            const h = str(header[c]).replace(/\s/g, '');
+            if (!h) continue;
+            // 「月次合計」などに誤マッチしないよう、月列っぽいものは除外
+            if (colTotal < 0 && /合計/.test(h) && !/^\d{1,2}月$/.test(h) && !/\d{4}\D{0,3}\d{1,2}/.test(h)) colTotal = c;
+            if (colAnnualGoal < 0 && /年間.*目標|年.*目標/.test(h)) colAnnualGoal = c;
+            if (colMonthlyGoal < 0 && /月次.*目標/.test(h)) colMonthlyGoal = c;
+            if (colAch < 0 && /達成率/.test(h)) colAch = c;
+        }
+        // ヘッダ行が結合セル等で欠ける場合：近傍行から拾う
+        const nearGoals = scanGoalColsNearHeader_();
+        if (colAnnualGoal < 0 && nearGoals.ann >= 0) colAnnualGoal = nearGoals.ann;
+        if (colMonthlyGoal < 0 && nearGoals.mon >= 0) colMonthlyGoal = nearGoals.mon;
+        // 固定列フォールバック（Excel列: O=14, P=15 / 0-based index）
+        if (colAnnualGoal < 0 && header.length > 14) colAnnualGoal = 14;
+        if (colMonthlyGoal < 0 && header.length > 15) colMonthlyGoal = 15;
+
+        // 月列
+        const monthCols = [];
+        for (let c = 1; c < header.length; c++) {
+            const h = str(header[c]);
+            // 「2025/04」「2025-04」等
+            const m1 = h.match(/(\d{4})\D{0,3}0*(\d{1,2})/);
+            if (m1) {
+                const y = Number(m1[1]);
+                const mon = Number(m1[2]);
+                if (mon >= 1 && mon <= 12) monthCols.push({ c, mon, y });
+                continue;
+            }
+            const m2 = h.match(/^([1-9]|1[0-2])\s*月$/);
+            if (m2) {
+                const mon = Number(m2[1]);
+                monthCols.push({ c, mon, y: null });
+            }
+        }
+        if (monthCols.length < 6) return null; // 取り違い防止
+
+        // 4→3 並び
+        const order = [4,5,6,7,8,9,10,11,12,1,2,3];
+        const byMon = new Map();
+        monthCols.forEach(m => { byMon.set(m.mon, m); });
+        const monthColsSorted = order.map(mon => byMon.get(mon)).filter(Boolean);
+        if (monthColsSorted.length < 6) return null; // 最低限の整合性
+
+        // 年の確定
+        // - ヘッダに年付き列がある（推奨）
+        // - なければ period の startYear/endYear を信頼
+        // - 最後のフォールバックは「現在年」を基準に4月期を仮定（警告用）
+        let yGuess = (startYear && endYear) ? { start: startYear, end: endYear } : null;
+        const yFromHeader = (function() {
+            const ys = monthColsSorted.map(x => x.y).filter(Boolean);
+            if (ys.length >= 1) {
+                // 代表として最初の年付列を採用し、1月-3月は+1年とみなす
+                const y0 = ys[0];
+                // 4月以降列と1-3月列の年差を拾う
+                return y0;
+            }
+            return null;
+        })();
+
+        const needGuess = !yGuess && !yFromHeader;
+        if (needGuess) {
+            const nowY = new Date().getFullYear();
+            yGuess = { start: nowY, end: nowY + 1 };
+        }
+
+        function yForMonth_(mon) {
+            if (yFromHeader) {
+                // できるだけ monthColsSorted の y を使う
+                const hit = monthColsSorted.find(m => m.mon === mon);
+                if (hit && hit.y) return hit.y;
+            }
+            if (yGuess) return (mon >= 4 ? yGuess.start : yGuess.end);
+            // ここには来にくい
+            return (mon >= 4 ? startYear : endYear) || (new Date().getFullYear());
+        }
+
+        const monthKeys = monthColsSorted.map(({ mon }) => `${yForMonth_(mon)}年${mon}月`);
+
+        // 科目行マップ（基本はA列。インデント等でズレる場合は左側数列を探索）
+        const labelToRow = {};
+        function normLabelKey_(s) {
+            return String(s || '')
+                .replace(/\r/g, '')
+                .replace(/[\s\u00A0\u3000]+/g, '')
+                .replace(/[\[\]【】]/g, '')
+                .replace(/[（(].*?[）)]/g, '')
+                .trim();
+        }
+        for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+            let label = '';
+            for (let cc = 0; cc < 4; cc++) {
+                const t = str(cell(r, cc));
+                if (!t) continue;
+                label = t;
+                break;
+            }
+            if (!label) continue;
+            labelToRow[label] = r;
+            const nk = normLabelKey_(label);
+            if (nk && labelToRow[nk] === undefined) labelToRow[nk] = r;
+        }
+
+        function pickLabel_(cands) {
+            for (let i = 0; i < cands.length; i++) {
+                const key = cands[i];
+                if (labelToRow[key] !== undefined) return key;
+                const nk = normLabelKey_(key);
+                if (nk && labelToRow[nk] !== undefined) return key;
+            }
+            return '';
+        }
+
+        function pickLabelByIncludes_(needles) {
+            for (let i = 0; i < needles.length; i++) {
+                const needle = needles[i];
+                const nn = normLabelKey_(needle);
+                if (!nn) continue;
+                for (const k of Object.keys(labelToRow)) {
+                    const nk = normLabelKey_(k);
+                    if (!nk) continue;
+                    if (nk.includes(nn)) return k;
+                }
+            }
+            return '';
+        }
+
+        const L_SALES   = pickLabel_(['売上合計', '売上高合計', '純売上高', '純売上高合計'])
+            || pickLabelByIncludes_(['売上高合計', '売上合計', '純売上高']);
+        const L_GOODS   = pickLabel_(['商品売上高', '商品売上']);
+        const L_SVC     = pickLabel_(['サービス売上高', 'サービス売上', '造園売上', '作庭売上']);
+        const L_COSTT   = pickLabel_(['売上原価合計', '原価合計']);
+        const L_CGOODS  = pickLabel_(['商品売上原価']);
+        const L_CKIT    = pickLabel_(['カッティング', '仕入', '外注費']);
+        const L_SGA     = pickLabel_(['販管費合計', '販売費及び一般管理費合計'])
+            || pickLabelByIncludes_(['販管費合計', '販売費及び一般管理費']);
+        const L_LAB     = pickLabel_(['人件費']);
+        const L_UTIL    = pickLabel_(['水道光熱費', '水道光熱', '水道光熱等']);
+        const L_OTHERO  = pickLabel_(['その他の管理費', '雑費', '地代家賃', '租税公課', '減価償却費', 'その他販管費', 'その他経費']);
+        const L_OP      = pickLabel_(['営業利益', '事業損失']);
+
+        function labelExists_(label) {
+            if (!label) return false;
+            if (labelToRow[label] !== undefined) return true;
+            const nk = normLabelKey_(label);
+            return nk ? (labelToRow[nk] !== undefined) : false;
+        }
+        function labelExistsAny_(labels) {
+            for (let i = 0; i < labels.length; i++) {
+                if (labelExists_(labels[i])) return true;
+            }
+            return false;
+        }
+        function labelExistsByIncludes_(needles) {
+            for (let i = 0; i < needles.length; i++) {
+                const nn = normLabelKey_(needles[i]);
+                if (!nn) continue;
+                for (const k of Object.keys(labelToRow)) {
+                    const nk = normLabelKey_(k);
+                    if (!nk) continue;
+                    if (nk.includes(nn)) return true;
+                }
+            }
+            return false;
+        }
+
+        const L_GROSS = pickLabel_(['売上総利益', '粗利益', '粗利']);
+
+        const vAt = (label, idx) => {
+            if (!label) return 0;
+            const r = labelToRow[label];
+            if (r === undefined) return 0;
+            const c = monthColsSorted[idx].c;
+            return toNum(cell(r, c));
+        };
+        const vRight_ = (label, c) => {
+            if (!label) return 0;
+            const r = labelToRow[label];
+            if (r === undefined) return 0;
+            if (c === undefined || c === null || c < 0) return 0;
+            return toNum(cell(r, c));
+        };
+        const vAtAny_ = (labels, idx) => {
+            for (let i = 0; i < labels.length; i++) {
+                const v = vAt(labels[i], idx);
+                if (v) return v;
+            }
+            return 0;
+        };
+
+        const months = {};
+        const mkCount = monthColsSorted.length;
+        const salesMonthlyGoal = vRight_(L_SALES, colMonthlyGoal);
+        const sgaMonthlyGoal = vRight_(L_SGA, colMonthlyGoal);
+        const opMonthlyGoal = vRight_(L_OP, colMonthlyGoal);
+        monthKeys.forEach((mk, idx) => {
+            const salesTotal = L_SALES
+                ? vAt(L_SALES, idx)
+                : (vAt(L_GOODS, idx) + vAt(L_SVC, idx));
+
+            const costTotal = L_COSTT
+                ? vAt(L_COSTT, idx)
+                : (vAt(L_CGOODS, idx) + vAtAny_([L_CKIT], idx));
+
+            const labor = vAt(L_LAB, idx);
+            const util  = vAt(L_UTIL, idx);
+            const otherOpex = L_OTHERO ? vAt(L_OTHERO, idx) : 0;
+            const sgaTotal = L_SGA
+                ? vAt(L_SGA, idx)
+                : (labor + util + otherOpex);
+
+            const opProfit = L_OP
+                ? vAt(L_OP, idx)
+                : ((salesTotal - costTotal) - sgaTotal);
+
+            const xlRows = {
+                hasSales: !!(L_SALES || (L_GOODS && L_SVC)),
+                hasSalesCost: labelExistsAny_([L_COSTT, L_CGOODS, L_CKIT]) || labelExistsByIncludes_(['売上原価', '原価']),
+                hasGross: !!L_GROSS || labelExistsByIncludes_(['粗利', '売上総利益', '粗利益']),
+                hasLabor: !!L_LAB || labelExistsByIncludes_(['人件費']),
+                // 損益表（当月）では水道光熱費の行を出さない（内訳計算には L_UTIL / utility は従来どおり使用）
+                hasUtility: false,
+                hasOtherOpex: !!L_OTHERO || labelExistsByIncludes_(['その他販管費', 'その他経費', '雑費', '地代家賃', '租税公課', '減価償却費']),
+                hasSgaTotal: !!L_SGA || labelExistsByIncludes_(['販管費', '販売費及び一般管理費']),
+                hasOp: !!L_OP || labelExistsByIncludes_(['営業利益']),
+                // 損益表（当月）では表示しない（管理報酬・オーナー支払の行を出さない）
+                hasMgmt: false,
+                hasOwner: false,
+            };
+
+            months[mk] = {
+                kpis: {},
+                pl: {
+                    _excelRows: xlRows,
+                    salesCost: { actual: costTotal * 1000, budget: 0, prevYear: 0 },
+                    labor: { actual: labor * 1000, budget: 0, prevYear: 0 },
+                    utility: { actual: util * 1000, budget: 0, prevYear: 0 },
+                    // otherOpex列が無い場合：販管合計 - (人件+光熱) を「その他」扱い
+                    // 予算（損益表の「月次目標」列）がある場合は、販管費予算を otherOpex.budget に寄せて計算可能にする（内訳が無い前提）
+                    otherOpex: { actual: (sgaTotal - labor - util) * 1000, budget: (sgaMonthlyGoal ? (sgaMonthlyGoal * 1000) : 0), prevYear: 0 },
+                    mgmtFee: { actual: 0, budget: 0, prevYear: 0 },
+                    ownerPayment: { actual: 0, budget: 0, prevYear: 0 },
+                },
+                summaryHtml: (needGuess ? (
+                    '<div class="summary-section"><p>■ 注意</p><ul><li class="note">期間年が表から推定できなかったため、月キーの年（YYYY年MM月）がズレる可能性があります。1行目付近の「YYYY年4月～YYYY年3月」表記、または月ヘッダ（YYYY/04 形式）の追加を推奨します。</li></ul></div>'
+                ) : '')
+            };
+            months[mk].kpis.gor = { actual: salesTotal * 1000, budget: (salesMonthlyGoal ? (salesMonthlyGoal * 1000) : 0), prevYear: 0 };
+            months[mk].kpis.gop = { actual: opProfit * 1000, budget: (opMonthlyGoal ? (opMonthlyGoal * 1000) : 0), prevYear: 0 };
+        });
+
+        // monthList は古い月→新しい月（逓増）
+        const monthList = monthKeys.slice(0, mkCount).sort();
+        return { monthList, months, _meta: { needGuess, headerRowIdx, period } };
+    }
+
+    window.onload = () => {
+        updateDashboardTitle_('monthly');
+        // まず保存データを試す（無ければゲート）
+        if (!tryLoadLocalCache_()) showUploadGateOnly_();
+        loadGASData();
+        initExcelUpload_();
+    };
+
+    // onload後に初期化されるので、DOMContentLoadedでも保険を掛ける
+    document.addEventListener('DOMContentLoaded', initExcelUpload_);
+</script>
+</body>
+</html>
