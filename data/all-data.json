@@ -1,75 +1,1446 @@
 {
   "monthList": [
+    "2024年10月",
+    "2024年11月",
+    "2024年12月",
+    "2024年4月",
+    "2024年5月",
+    "2024年6月",
+    "2024年7月",
+    "2024年8月",
+    "2024年9月",
+    "2025年10月",
+    "2025年11月",
     "2025年12月",
+    "2025年1月",
+    "2025年2月",
+    "2025年3月",
+    "2025年4月",
+    "2025年5月",
+    "2025年6月",
+    "2025年7月",
+    "2025年8月",
+    "2025年9月",
     "2026年1月",
     "2026年2月",
     "2026年3月"
   ],
   "months": {
-    "2025年12月": {
+    "2024年10月": {
       "kpis": {
-        "occ": { "actual": 0.882, "budget": 0.86, "prevYear": 0.872 },
-        "adr": { "actual": 7950, "budget": 7800, "prevYear": 7720 },
-        "roomNights": { "actual": 8120, "budget": 7900, "prevYear": 8010 }
+        "gor": {
+          "actual": 44400000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10860000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
       },
       "pl": {
-        "mgmtFee": { "actual": 4680000, "budget": 1700000, "prevYear": 4200000 },
-        "ownerPayment": { "actual": 31800000, "budget": 29000000, "prevYear": 30300000 },
-        "labor": { "actual": 11200000, "budget": 10500000, "prevYear": 10850000 },
-        "utility": { "actual": 5050000, "budget": 4750000, "prevYear": 4910000 },
-        "salesCost": { "actual": 7420000, "budget": 7010000, "prevYear": 7250000 },
-        "otherOpex": { "actual": 12200000, "budget": 11800000, "prevYear": 12050000 }
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 24200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3840000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
       },
-      "kpisNote": "年末繁忙で稼働が上振れ。単価は横ばい。",
-      "summaryHtml": "<div class=\"summary-section\"><p>■ 12月 概況</p><ul><li>年末イベントで稼働は予算超え。ADRは横ばい。</li><li>人件費は追加シフトで増加。</li></ul></div>"
+      "summaryHtml": ""
+    },
+    "2024年11月": {
+      "kpis": {
+        "gor": {
+          "actual": 45300000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11070000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 24660000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4070000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年12月": {
+      "kpis": {
+        "gor": {
+          "actual": 48900000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 12020000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 26780000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4600000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年4月": {
+      "kpis": {
+        "gor": {
+          "actual": 37800000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9120000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 20700000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 4900000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3080000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年5月": {
+      "kpis": {
+        "gor": {
+          "actual": 39300000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9810000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 21540000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 4900000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3050000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年6月": {
+      "kpis": {
+        "gor": {
+          "actual": 41000000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10230000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 22460000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 4900000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3410000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年7月": {
+      "kpis": {
+        "gor": {
+          "actual": 40700000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9670000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 22260000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3570000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年8月": {
+      "kpis": {
+        "gor": {
+          "actual": 38800000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9030000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 21220000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3350000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2024年9月": {
+      "kpis": {
+        "gor": {
+          "actual": 42500000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10160000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 23320000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3820000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年1月": {
+      "kpis": {
+        "gor": {
+          "actual": 42500000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10440000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 23200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3360000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年2月": {
+      "kpis": {
+        "gor": {
+          "actual": 40600000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9900000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 22160000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3040000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年3月": {
+      "kpis": {
+        "gor": {
+          "actual": 46400000,
+          "budget": 44167000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11780000,
+          "budget": 10667000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 25300000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5700000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3620000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年10月": {
+      "kpis": {
+        "gor": {
+          "actual": 48000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11940000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 26180000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5800000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4080000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年11月": {
+      "kpis": {
+        "gor": {
+          "actual": 49000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 12080000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 26700000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5800000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4420000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年12月": {
+      "kpis": {
+        "gor": {
+          "actual": 53000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 13250000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 29000000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5800000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4950000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年4月": {
+      "kpis": {
+        "gor": {
+          "actual": 40700000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9880000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 22300000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3320000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年5月": {
+      "kpis": {
+        "gor": {
+          "actual": 42300000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10640000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 23180000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3280000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年6月": {
+      "kpis": {
+        "gor": {
+          "actual": 44300000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11230000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 24220000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5200000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3650000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年7月": {
+      "kpis": {
+        "gor": {
+          "actual": 44000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10670000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 24020000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3810000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年8月": {
+      "kpis": {
+        "gor": {
+          "actual": 41900000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 9950000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 22860000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3590000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
+    },
+    "2025年9月": {
+      "kpis": {
+        "gor": {
+          "actual": 45900000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11200000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
+      },
+      "pl": {
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 25140000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5500000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 4060000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
+      },
+      "summaryHtml": ""
     },
     "2026年1月": {
       "kpis": {
-        "occ": { "actual": 0.901, "budget": 0.88, "prevYear": 0.892 },
-        "adr": { "actual": 8200, "budget": 8100, "prevYear": 8050 },
-        "roomNights": { "actual": 8350, "budget": 8200, "prevYear": 8280 }
+        "gor": {
+          "actual": 46000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 11580000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
       },
       "pl": {
-        "mgmtFee": { "actual": 4794595, "budget": 1345000, "prevYear": 4187000 },
-        "ownerPayment": { "actual": 33239297, "budget": 28800000, "prevYear": 29650000 },
-        "labor": { "actual": 10956798, "budget": 9880000, "prevYear": 10410000 },
-        "utility": { "actual": 4573830, "budget": 4065000, "prevYear": 4225000 },
-        "salesCost": { "actual": 7710000, "budget": 7450000, "prevYear": 7630000 },
-        "otherOpex": { "actual": 11930000, "budget": 11600000, "prevYear": 11780000 }
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 25020000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5800000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3600000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
       },
-      "summaryHtml": "<div class=\"summary-section\"><p>■ 1月 概況</p><ul><li>団体需要で稼働が上振れ。ADRも堅調。</li><li>水道光熱は寒波影響で増。</li></ul></div>"
+      "summaryHtml": ""
     },
     "2026年2月": {
       "kpis": {
-        "occ": { "actual": 0.952, "budget": 0.947, "prevYear": 0.916 },
-        "adr": { "actual": 8200, "budget": 8500, "prevYear": 8030 },
-        "roomNights": { "actual": 8420, "budget": 8500, "prevYear": 8320 }
+        "gor": {
+          "actual": 44000000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 10940000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
       },
       "pl": {
-        "mgmtFee": { "actual": 4794595, "budget": 1345000, "prevYear": 4187000 },
-        "ownerPayment": { "actual": 33239297, "budget": 28800000, "prevYear": 29650000 },
-        "labor": { "actual": 10956798, "budget": 9880000, "prevYear": 10410000 },
-        "utility": { "actual": 4573830, "budget": 4065000, "prevYear": 4225000 },
-        "salesCost": { "actual": 8120000, "budget": 7850000, "prevYear": 8010000 },
-        "otherOpex": { "actual": 11850000, "budget": 11600000, "prevYear": 11740000 }
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 23980000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 5800000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3280000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
       },
-      "summaryHtml": "<div class=\"summary-section\"><p>■ 2月 概況</p><ul><li>イベント需要で稼働は高水準。ADRは予算未達。</li><li>販管費は横ばい、効率は改善。</li></ul></div>"
+      "summaryHtml": ""
     },
     "2026年3月": {
       "kpis": {
-        "occ": { "actual": 0.873, "budget": 0.89, "prevYear": 0.861 },
-        "adr": { "actual": 7900, "budget": 8200, "prevYear": 7820 },
-        "roomNights": { "actual": 7900, "budget": 8200, "prevYear": 7810 }
+        "gor": {
+          "actual": 50300000,
+          "budget": 48333000,
+          "prevYear": 0
+        },
+        "gop": {
+          "actual": 13040000,
+          "budget": 12083000,
+          "prevYear": 0
+        }
       },
       "pl": {
-        "mgmtFee": { "actual": 4580000, "budget": 1280000, "prevYear": 4020000 },
-        "ownerPayment": { "actual": 30150000, "budget": 28000000, "prevYear": 28700000 },
-        "labor": { "actual": 10520000, "budget": 10150000, "prevYear": 10240000 },
-        "utility": { "actual": 4110000, "budget": 4020000, "prevYear": 3980000 },
-        "salesCost": { "actual": 7020000, "budget": 7350000, "prevYear": 6980000 },
-        "otherOpex": { "actual": 11200000, "budget": 11500000, "prevYear": 11050000 }
+        "_excelRows": {
+          "hasSales": true,
+          "hasSalesCost": true,
+          "hasGross": false,
+          "hasLabor": true,
+          "hasUtility": false,
+          "hasOtherOpex": true,
+          "hasSgaTotal": true,
+          "hasOp": true,
+          "hasMgmt": false,
+          "hasOwner": false
+        },
+        "salesCost": {
+          "actual": 27400000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "labor": {
+          "actual": 6000000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "utility": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "otherOpex": {
+          "actual": 3860000,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "mgmtFee": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        },
+        "ownerPayment": {
+          "actual": 0,
+          "budget": 0,
+          "prevYear": 0
+        }
       },
-      "summaryHtml": "<div class=\"summary-section\"><p>■ 3月 概況</p><ul><li>繁忙期明けで稼働が反落。単価も弱含み。</li><li>売上原価は抑制できたが、固定費が重い。</li></ul></div>"
+      "summaryHtml": ""
     }
   }
 }

@@ -634,7 +634,7 @@
     <!-- ========================================== -->
     <!-- 月次ビュー：KPI定点観測 ＋ 総括情報 -->
     <!-- ========================================== -->
-    <div id="view-monthly">
+    <div id="view-monthly" style="display: none;">
         <div class="kpi-grid">
             <!-- 上段：損益の要点（Excel損益表ベース） -->
             <div class="kpi-card">
@@ -2119,11 +2119,11 @@
   google.script.run
     .withSuccessHandler(function(json) {
                     try { applyGASData(JSON.parse(json), { mode: 'replace' }); }
-                    catch(e) { console.error('データ変換エラー:', e); switchData('monthly'); }
+                    catch(e) { console.error('データ変換エラー:', e); if (!hasAnyMonthsData_()) showUploadGateOnly_(); }
     })
     .withFailureHandler(function(err) {
                     console.error('GAS エラー:', err);
-                    switchData('monthly');
+                    if (!hasAnyMonthsData_()) showUploadGateOnly_();
     })
     .getAllData();
         } else {
@@ -2140,11 +2140,13 @@
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const json = await resp.json();
             applyGASData(json);
+            return true;
         } catch (e) {
             console.warn('静的データの読み込みに失敗:', e);
-            switchData('monthly');
+            return false;
         }
     }
+
 
     function showUploadGateOnly_() {
         const gate = document.getElementById('upload-gate');
@@ -2537,12 +2539,16 @@
         return { monthList, months, _meta: { needGuess, headerRowIdx, period } };
     }
 
-    window.onload = () => {
+    window.onload = async () => {
         updateDashboardTitle_('monthly');
-        // まず保存データを試す（無ければゲート）
-        if (!tryLoadLocalCache_()) showUploadGateOnly_();
-        loadGASData();
         initExcelUpload_();
+        // 1. リポジトリ内の静的JSONを優先ロード
+        const staticLoaded = await loadStaticData_();
+        if (staticLoaded) return;
+        // 2. ブラウザのlocalStorageを試す
+        if (tryLoadLocalCache_()) return;
+        // 3. データなし → アップロードゲート表示
+        showUploadGateOnly_();
     };
 
     // onload後に初期化されるので、DOMContentLoadedでも保険を掛ける
