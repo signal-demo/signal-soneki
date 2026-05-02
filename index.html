@@ -206,6 +206,52 @@
     .up { color: var(--success); font-weight: bold; }
     .down { color: var(--danger); font-weight: bold; }
 
+    /* Progress Summary Table (年次ビュー) */
+    .yr-progress-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin-top: 12px;
+    }
+    .yr-progress-table th {
+        text-align: right;
+        font-weight: 600;
+        color: var(--text-sub);
+        font-size: 12px;
+        padding: 4px 10px 8px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .yr-progress-table th:first-child { text-align: left; }
+    .yr-progress-table td {
+        text-align: right;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .yr-progress-table td:first-child {
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    .yr-progress-table tr:last-child td { border-bottom: none; }
+    .yr-progress-table .yr-divider td {
+        border-top: 2px solid var(--border);
+        font-size: 12px;
+        color: var(--text-sub);
+        padding-top: 10px;
+    }
+    .yr-pace-note {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--text-sub);
+    }
+    @media (max-width: 600px) {
+        .yr-progress-table { font-size: 12px; }
+        .yr-progress-table th { font-size: 11px; padding: 4px 6px 6px; }
+        .yr-progress-table td { padding: 7px 6px; }
+    }
+
     /* Summary Section (月次ビュー 総括用) */
     .summary-container {
         background: var(--card-bg);
@@ -741,6 +787,14 @@
                 </div>
             </div>
         </div>
+        <!-- 年次進捗サマリー -->
+        <div class="summary-container" id="yr-progress-summary" style="display:none; border-top-color: var(--primary);">
+            <div class="summary-header" id="yr-progress-title">📊 年次進捗サマリー</div>
+            <div class="summary-content">
+                <div id="yr-progress-body"></div>
+            </div>
+        </div>
+
         <div class="chart-grid">
             <div class="chart-card">
                 <div class="kpi-title">売上 推移 (万円) ― 棒：今年 / 線：前年同期</div>
@@ -1159,6 +1213,94 @@
         updateColorClass('yr-sakutai-opfee', agg.pct(agg.sgaA, agg.sgaP), true);
         updateColorClass('yr-yosan-owner', agg.pct(agg.opA, agg.opB));
         updateColorClass('yr-sakutai-owner', agg.pct(agg.opA, agg.opP));
+
+        renderYearlyProgressSummary_(fy, agg);
+    }
+
+    function renderYearlyProgressSummary_(fy, agg) {
+        const card  = document.getElementById('yr-progress-summary');
+        const title = document.getElementById('yr-progress-title');
+        const body  = document.getElementById('yr-progress-body');
+        if (!card || !body) return;
+
+        const n = agg.n;
+        if (n === 0) { card.style.display = 'none'; return; }
+
+        const remaining = 12 - n;
+        const isComplete = n === 12;
+
+        // タイトル
+        if (title) {
+            title.textContent = isComplete
+                ? '📊 年次実績サマリー — ' + fy + '（通期12ヶ月）'
+                : '📊 年次進捗サマリー — ' + fy + '（' + n + 'ヶ月経過 / 残' + remaining + 'ヶ月）';
+        }
+
+        // 着地予測 = 累計実績 ÷ 経過月数 × 12
+        const proj = v => Math.round(v / n * 12);
+
+        function fmt(v) {
+            const abs = Math.abs(Math.round(v));
+            if (abs >= 100000000) return (v / 100000000).toFixed(1) + '億';
+            if (abs >= 10000)     return Math.round(v / 10000).toLocaleString() + '万';
+            return Math.round(v).toLocaleString() + '円';
+        }
+        function pctClass(a, b, invert) {
+            if (!b) return '';
+            const r = a / b;
+            if (invert) return r <= 1.0 ? 'color:var(--success)' : 'color:var(--danger)';
+            return r >= 1.0 ? 'color:var(--success)' : 'color:var(--danger)';
+        }
+        function pctStr(a, b) {
+            if (!b) return '—';
+            return (a / b * 100).toFixed(1) + '%';
+        }
+
+        function row(label, actual, budget, annual, invert) {
+            const paceProj = proj(actual);
+            const ytdPct   = pctStr(actual, budget);
+            const landPct  = pctStr(paceProj, annual);
+            const ytdStyle = pctClass(actual, budget, invert);
+            const landStyle= pctClass(paceProj, annual, invert);
+            return `<tr>
+                <td>${label}</td>
+                <td>${fmt(actual)}</td>
+                <td>${fmt(budget)}</td>
+                <td style="${ytdStyle}"><b>${ytdPct}</b></td>
+                <td>${fmt(paceProj)}</td>
+                <td>${fmt(annual)}</td>
+                <td style="${landStyle}"><b>${landPct}</b></td>
+            </tr>`;
+        }
+
+        const hasBudget = agg.salesAnnual > 0;
+        const annualNote = hasBudget ? '' : '<p class="yr-pace-note">※ 年間目標は月次予算が未設定のため「—」表示</p>';
+
+        body.innerHTML = `
+            <table class="yr-progress-table">
+                <thead><tr>
+                    <th></th>
+                    <th>累計実績</th>
+                    <th>YTD目標</th>
+                    <th>達成率</th>
+                    <th>着地予測</th>
+                    <th>年間目標</th>
+                    <th>着地比</th>
+                </tr></thead>
+                <tbody>
+                    ${row('売上',   agg.salesA, agg.salesB, agg.salesAnnual, false)}
+                    ${row('粗利',   agg.grossA, agg.grossB, agg.grossAnnual, false)}
+                    ${row('販管費', agg.sgaA,   agg.sgaB,   agg.sgaAnnual,   true)}
+                    ${row('営業利益', agg.opA,  agg.opB,    agg.opAnnual,    false)}
+                    ${agg.salesP > 0 ? `<tr class="yr-divider">
+                        <td colspan="7">前年同期比（累計）　売上 ${pctStr(agg.salesA, agg.salesP)} ／ 営業利益 ${pctStr(agg.opA, agg.opP)}</td>
+                    </tr>` : ''}
+                </tbody>
+            </table>
+            ${isComplete ? '' : `<p class="yr-pace-note">着地予測 = 現時点の月平均 × 12ヶ月</p>`}
+            ${annualNote}
+        `;
+        card.style.display = '';
     }
 
     function aggregateFiscalYearBiz_(fy) {
@@ -1208,12 +1350,39 @@
             opA += opAct; opB += opBud; opP += opPre;
         });
 
+        // 年間目標：全12ヶ月の予算を合計（データがない月は月平均で補完）
+        let salesAnnual = 0, grossAnnual = 0, sgaAnnual = 0, opAnnual = 0;
+        fyMonths.forEach(m => {
+            const md = allMonthsData[m] || {};
+            const pl = md.pl || {};
+            const sales = gorOf_(md) || {};
+            const cost = pl.salesCost || {};
+            const labor = pl.labor || {};
+            const util = pl.utility || {};
+            const other = pl.otherOpex || {};
+            const gop = gopOf_(md) || {};
+            const sB = num(sales.budget);
+            const cB = num(cost.budget);
+            const sgB = num(labor.budget) + num(util.budget) + num(other.budget);
+            const opBud = (gop.budget !== undefined && gop.budget !== null) ? num(gop.budget) : ((sB - cB) - sgB);
+            salesAnnual += sB;
+            grossAnnual += (sB - cB);
+            sgaAnnual   += sgB;
+            opAnnual    += opBud;
+        });
+        // 予算が全月ゼロの場合：月平均×12で代用
+        if (salesAnnual === 0 && n > 0) salesAnnual = salesB / n * 12;
+        if (grossAnnual === 0 && n > 0) grossAnnual = grossB / n * 12;
+        if (sgaAnnual === 0 && n > 0)   sgaAnnual   = sgaB   / n * 12;
+        if (opAnnual === 0 && n > 0)     opAnnual    = opB    / n * 12;
+
         return {
             n,
             salesA, salesB, salesP,
             grossA, grossB, grossP,
             sgaA, sgaB, sgaP,
             opA, opB, opP,
+            salesAnnual, grossAnnual, sgaAnnual, opAnnual,
             fmtYen: yen,
             pct
         };
