@@ -145,9 +145,20 @@
     /* KPI Cards (月次ビュー用) */
     .kpi-grid {
       display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: 1.1fr 1.1fr 0.85fr 1.45fr;
         gap: 24px;
         margin-bottom: 24px;
+    }
+    /* 営業利益カード：左ボーダーで強調 */
+    .kpi-card.profit {
+        border-left: 5px solid var(--success);
+    }
+    .kpi-card.profit .kpi-value {
+        font-size: clamp(22px, 2.2vw, 30px);
+    }
+    /* 販管費カード：存在感を抑える */
+    .kpi-card.warning {
+        opacity: 0.88;
     }
     @media (max-width: 1024px) {
         .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -554,7 +565,7 @@
             width: 100%;
             gap: 8px;
         }
-        /* 1行目：トグル＋セレクタを横並び */
+        /* 1行目：トグル＋統合セレクタを横並び */
         .controls-row1 {
             display: flex;
             gap: 8px;
@@ -569,25 +580,19 @@
             min-height: 40px;
             font-size: 13px;
         }
-        .selectors-wrap {
-            display: flex;
-            gap: 6px;
-            flex: 1;
-            min-width: 0;
-        }
         .period-selector {
             flex: 1;
             min-width: 0;
             font-size: 15px;
         }
-        .period-selector--month {
-            flex: 0 0 72px;
-            min-width: 0;
-        }
         /* 2行目：アップロードボタン */
         .file-label {
             width: 100%;
             justify-content: center;
+        }
+        /* 損益表：スマホでは実績・前年差の2列に */
+        .pl-grid {
+            grid-template-columns: 1.3fr 1fr 1fr;
         }
         .kpi-grid,
         .chart-grid {
@@ -668,14 +673,9 @@
                     <button class="toggle-btn active" onclick="switchData('monthly')" id="btn-monthly">月次損益</button>
                     <button class="toggle-btn" onclick="switchData('yearly')" id="btn-yearly">年次推移</button>
                 </div>
-                <div class="selectors-wrap">
-                    <select class="period-selector" id="year-selector" onchange="onYearChange()">
-                        <option>読み込み中...</option>
-                    </select>
-                    <select class="period-selector period-selector--month" id="month-selector" onchange="onMonthChange()">
-                        <option>-</option>
-                    </select>
-                </div>
+                <select class="period-selector" id="period-selector" onchange="onPeriodChange()">
+                    <option>読み込み中...</option>
+                </select>
             </div>
             <label for="excel-input" class="btn btn-primary file-label" id="btn-upload">Excelを選択</label>
   </div>
@@ -766,6 +766,36 @@
     <!-- ========================================== -->
     <div id="view-yearly" style="display: none;">
         <p id="yr-fy-note" class="note" style="margin-bottom:16px;"></p>
+
+        <!-- 1位：進捗サマリー -->
+        <div class="summary-container" id="yr-progress-summary" style="display:none; border-top-color: var(--primary);">
+            <div class="summary-header" id="yr-progress-title">📊 年次進捗サマリー</div>
+            <div class="summary-content">
+                <div id="yr-progress-body"></div>
+            </div>
+        </div>
+
+        <!-- 2位：推移グラフ -->
+        <div class="chart-grid">
+            <div class="chart-card">
+                <div class="kpi-title">売上 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-sales"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">粗利 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-gop"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">販管費 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap warning-bar" id="chart-trend-opfee"></div>
+            </div>
+            <div class="chart-card">
+                <div class="kpi-title">営業利益 推移 (万円) ― 棒：今年 / 線：前年同期</div>
+                <div class="trend-line-chart-wrap profit-bar" id="chart-trend-owner"></div>
+            </div>
+        </div>
+
+        <!-- 3位：KPI補足 -->
         <div class="kpi-grid" id="yr-kpi-grid">
             <div class="kpi-card">
                 <div class="kpi-title">売上</div>
@@ -806,32 +836,6 @@
                     <span>目標比: <span class="up" id="yr-yosan-owner">—</span></span>
                     <span>昨対比: <span class="up" id="yr-sakutai-owner">—</span></span>
                 </div>
-            </div>
-        </div>
-        <!-- 年次進捗サマリー -->
-        <div class="summary-container" id="yr-progress-summary" style="display:none; border-top-color: var(--primary);">
-            <div class="summary-header" id="yr-progress-title">📊 年次進捗サマリー</div>
-            <div class="summary-content">
-                <div id="yr-progress-body"></div>
-            </div>
-        </div>
-
-        <div class="chart-grid">
-            <div class="chart-card">
-                <div class="kpi-title">売上 推移 (万円) ― 棒：今年 / 線：前年同期</div>
-                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-sales"></div>
-            </div>
-            <div class="chart-card">
-                <div class="kpi-title">粗利 推移 (万円) ― 棒：今年 / 線：前年同期</div>
-                <div class="trend-line-chart-wrap normal-bar" id="chart-trend-gop"></div>
-            </div>
-            <div class="chart-card">
-                <div class="kpi-title">販管費 推移 (万円) ― 棒：今年 / 線：前年同期</div>
-                <div class="trend-line-chart-wrap warning-bar" id="chart-trend-opfee"></div>
-            </div>
-            <div class="chart-card">
-                <div class="kpi-title">営業利益 推移 (万円) ― 棒：今年 / 線：前年同期</div>
-                <div class="trend-line-chart-wrap profit-bar" id="chart-trend-owner"></div>
             </div>
         </div>
   </div>
@@ -1410,59 +1414,44 @@
     }
 
     // ============================================================
-    // セレクタ更新
+    // セレクタ更新（月次・年次で内容を切り替える統合セレクタ）
     // ============================================================
-    function updateYearSelector() {
-        const ySel = document.getElementById('year-selector');
-        ySel.innerHTML = '';
-        // 新しい年度（開始年）を先頭に
-        Object.keys(fiscalYearMap)
-            .sort((a, b) => (parseFiscalStartYear_(b) || 0) - (parseFiscalStartYear_(a) || 0))
-            .forEach(fy => {
+    function updatePeriodSelector_(view) {
+        const sel = document.getElementById('period-selector');
+        if (!sel) return;
+        sel.innerHTML = '';
+        if (view === 'yearly') {
+            Object.keys(fiscalYearMap)
+                .sort((a, b) => (parseFiscalStartYear_(b) || 0) - (parseFiscalStartYear_(a) || 0))
+                .forEach(fy => {
+                    const opt = document.createElement('option');
+                    opt.value = fy;
+                    opt.text  = fy;
+                    sel.add(opt);
+                });
+        } else {
+            [...monthList].sort().reverse().forEach(m => {
                 const opt = document.createElement('option');
-                opt.value = fy;
-                opt.text  = fy;
-                ySel.add(opt);
+                opt.value = m;
+                opt.text  = m;
+                sel.add(opt);
             });
-    }
-
-    function updateMonthSelector(fy) {
-        const mSel = document.getElementById('month-selector');
-        mSel.innerHTML = '';
-        (fiscalYearMap[fy] || []).forEach(m => {
-            const opt = document.createElement('option');
-            opt.value = m;
-            opt.text  = (m.match(/\d+年(\d+月)/) || [])[1] || m; // "2026年3月" → "3月"
-            mSel.add(opt);
-        });
+        }
     }
 
     // ============================================================
     // イベントハンドラ
     // ============================================================
-    function onYearChange() {
-        const fy       = document.getElementById('year-selector').value;
+    function onPeriodChange() {
+        const val      = (document.getElementById('period-selector') || {}).value;
+        if (!val) return;
         const isYearly = document.getElementById('btn-yearly').classList.contains('active');
-
         if (isYearly) {
-            renderYearlyCharts(fy);
+            renderYearlyCharts(val);
         } else {
-            updateMonthSelector(fy);
-            // 年度の最新月（先頭）を表示
-            const latestInFY = (fiscalYearMap[fy] || [])[0];
-            if (latestInFY && allMonthsData[latestInFY]) {
-                applyMonthData(allMonthsData[latestInFY]);
-            }
+            if (allMonthsData[val]) applyMonthData(allMonthsData[val]);
             renderMonthlyKPIs();
         }
-    }
-
-    function onMonthChange() {
-        const selectedMonth = document.getElementById('month-selector').value;
-        if (allMonthsData[selectedMonth]) {
-            applyMonthData(allMonthsData[selectedMonth]);
-        }
-        renderMonthlyKPIs();
     }
 
     // ============================================================
@@ -1781,18 +1770,17 @@
 
         const viewMonthly = document.getElementById('view-monthly');
         const viewYearly  = document.getElementById('view-yearly');
-        const monthSel    = document.getElementById('month-selector');
 
         if (view === 'monthly') {
             viewMonthly.style.display = 'block';
             viewYearly.style.display  = 'none';
-            if (monthSel) monthSel.style.display = '';
+            updatePeriodSelector_('monthly');
             renderMonthlyKPIs();
         } else {
             viewMonthly.style.display = 'none';
             viewYearly.style.display  = 'block';
-            if (monthSel) monthSel.style.display = 'none';
-            const fy = document.getElementById('year-selector').value;
+            updatePeriodSelector_('yearly');
+            const fy = (document.getElementById('period-selector') || {}).value;
             if (fy) renderYearlyCharts(fy);
         }
         updateDashboardTitle_(view);
@@ -1871,7 +1859,7 @@
         const pl = md.pl || {};
         const sales = gorOf_(md); // {actual,budget,prevYear}
 
-        const monthKey = (document.getElementById('month-selector') || {}).value || '';
+        const monthKey = (document.getElementById('period-selector') || {}).value || '';
         const idx = monthKey ? monthList.indexOf(monthKey) : -1;
         const prevKey = (idx > 0) ? monthList[idx - 1] : '';
         const prev = prevKey ? (allMonthsData[prevKey] || {}) : {};
@@ -1950,7 +1938,7 @@
         const md = monthData || {};
         const pl = md.pl || {};
 
-        const currentMonth = (document.getElementById('month-selector') || {}).value || '';
+        const currentMonth = (document.getElementById('period-selector') || {}).value || '';
         if (labelEl) labelEl.innerText = currentMonth ? currentMonth + '（単位：千円）' : '（単位：千円）';
 
         function num(v) { return numField_(v); }
@@ -2216,10 +2204,8 @@
         if (gate) gate.style.display = 'none';
         if (vm) vm.style.display = 'block';
         if (vy) vy.style.display = 'none';
-        const ySel = document.getElementById('year-selector');
-        const mSel = document.getElementById('month-selector');
-        if (ySel) ySel.disabled = false;
-        if (mSel) mSel.disabled = false;
+        const pSel = document.getElementById('period-selector');
+        if (pSel) pSel.disabled = false;
     }
 
     function tryLoadLocalCache_() {
@@ -2256,15 +2242,10 @@
         const latest   = monthList[monthList.length - 1];
         const latestFY = latest ? monthToFY(latest) : '';
 
-        // 年度セレクタを初期化（最新年度を選択）
-        updateYearSelector();
-        const ySel = document.getElementById('year-selector');
-        if (ySel && latestFY) ySel.value = latestFY;
-
-        // 月セレクタを最新年度で初期化（最新月を選択）
-        updateMonthSelector(latestFY);
-        const mSel = document.getElementById('month-selector');
-        if (mSel && latest) mSel.value = latest;
+        // 統合セレクタを月次モードで初期化（最新月を選択）
+        updatePeriodSelector_('monthly');
+        const pSel = document.getElementById('period-selector');
+        if (pSel && latest) pSel.value = latest;
 
         // 最新月の KPI データを反映
         if (latest && allMonthsData[latest]) {
@@ -2365,11 +2346,8 @@
         if (vm) vm.style.display = 'none';
         if (vy) vy.style.display = 'none';
 
-        // セレクタはデータが入るまで触れないようにする
-        const ySel = document.getElementById('year-selector');
-        const mSel = document.getElementById('month-selector');
-        if (ySel) { ySel.disabled = true; ySel.innerHTML = '<option>アップロード待ち</option>'; }
-        if (mSel) { mSel.disabled = true; mSel.innerHTML = '<option>-</option>'; }
+        const pSel = document.getElementById('period-selector');
+        if (pSel) { pSel.disabled = true; pSel.innerHTML = '<option>アップロード待ち</option>'; }
     }
 
     function initExcelUpload_() {
